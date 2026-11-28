@@ -52,7 +52,7 @@ function isCurrent(name: string): boolean {
       <SearchButton />
     </div>
 
-    <!-- Atajos aparte de las cinco vistas (DESIGN.md §9). Por debajo de 1280px, solo el icono. -->
+    <!-- Atajos aparte de las cinco vistas (DESIGN.md §9). Solo el icono, con el nombre en el tooltip: con texto, la cabecera no cabe en 1440 px. -->
     <div role="group" aria-label="Atajos" class="order-3 flex shrink-0 gap-2 md:order-none">
       <HoverHint v-for="shortcut in NAV_SHORTCUTS" :key="shortcut.name" :text="shortcut.help">
         <RouterLink
@@ -60,7 +60,7 @@ function isCurrent(name: string): boolean {
           :data-agent="shortcut.agentTarget"
           :aria-current="isCurrent(shortcut.name) ? 'page' : undefined"
           :aria-label="shortcut.label"
-          class="flex h-11 items-center gap-2 rounded-[10px] bg-card px-3 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-secondary-hover aria-[current=page]:bg-foreground aria-[current=page]:text-background"
+          class="flex size-11 items-center justify-center rounded-[10px] bg-card text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-secondary-hover aria-[current=page]:bg-foreground aria-[current=page]:text-background"
         >
           <component
             :is="shortcut.icon"
@@ -68,7 +68,7 @@ function isCurrent(name: string): boolean {
             :stroke-width="2"
             aria-hidden="true"
           />
-          <span class="hidden xl:inline">{{ shortcut.label }}</span>
+          <span class="sr-only">{{ shortcut.label }}</span>
         </RouterLink>
       </HoverHint>
     </div>

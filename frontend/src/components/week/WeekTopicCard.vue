@@ -1,0 +1,131 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+import type { Schemas } from '@/api/client'
+import {
+  CARD_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+} from '@/components/dossier/dossierClasses'
+import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
+import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
+import { isDescending } from '@/lib/lifecycle'
+import { SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
+import { cn } from '@/lib/utils'
+import { evidenceLine, scheduledLabel, topicFigures } from '@/lib/weekView'
+import { RouteName } from '@/router'
+
+import DayPicker from './DayPicker.vue'
+
+type Weekday = Schemas['Weekday']
+
+const { pick, entry, slots, canEdit, busyDays, error } = defineProps<{
+  pick: Schemas['WeekPick']
+  entry: Schemas['CalendarEntry'] | null
+  slots: readonly Schemas['WeekSlot'][]
+  canEdit: boolean
+  busyDays: readonly Weekday[]
+  // Por qué no se pudo elegir el día (día ocupado, cupo…), tal como lo explica la API.
+  error: string | null
+}>()
+
+const emit = defineEmits<{ plan: [day: Weekday] }>()
+
+const isPickerOpen = ref(false)
+const isEvidenceOpen = ref(false)
+const opportunity = computed(() => pick.opportunity)
+const evidenceId = computed(() => `week-evidence-${pick.id}`)
+// Mientras se escribe un brief no se elige otro día: la API atiende uno a la vez.
+const isScheduling = computed(() => busyDays.length > 0)
+
+function choose(day: Weekday) {
+  isPickerOpen.value = false
+  emit('plan', day)
+}
+</script>
+
+<template>
+  <article :class="cn(CARD_CLASS, 'flex-col gap-3.5 px-6 py-5')">
+    <div class="flex flex-wrap items-start gap-5">
+      <span class="w-9 font-display text-[40px] leading-none font-bold">{{ pick.position }}</span>
+
+      <div class="flex min-w-0 flex-[999_1_420px] flex-col gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <RecommendationChip :recommendation="opportunity.recommendation" size="sm" />
+          <LifecycleChip
+            :lifecycle="opportunity.lifecycle"
+            :descending="isDescending(opportunity)"
+          />
+        </div>
+        <h2 class="text-[22px] font-semibold tracking-[-0.01em]">
+          <RouterLink :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }">
+            {{ opportunity.topic }}
+          </RouterLink>
+        </h2>
+        <p class="line-clamp-2 text-[15px] text-ink-read">{{ opportunity.why_it_matters }}</p>
+        <p class="text-sm text-muted-foreground">{{ topicFigures(opportunity) }}</p>
+      </div>
+
+      <div class="flex flex-[1_1_200px] flex-col items-stretch gap-2">
+        <template v-if="entry !== null">
+          <span
+            class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-signal text-sm font-semibold text-signal-foreground"
+          >
+            {{ scheduledLabel(entry) }}
+          </span>
+          <RouterLink
+            v-if="entry.brief_id !== null"
+            :to="{ name: RouteName.Create, query: { [SAVED_BRIEF_PARAM]: String(entry.brief_id) } }"
+            :class="PRIMARY_BUTTON_CLASS"
+          >
+            Abrir brief
+          </RouterLink>
+        </template>
+        <button
+          v-else-if="canEdit"
+          type="button"
+          :class="PRIMARY_BUTTON_CLASS"
+          :aria-expanded="isPickerOpen"
+          :disabled="isScheduling"
+          @click="isPickerOpen = !isPickerOpen"
+        >
+          + Calendario
+        </button>
+        <button
+          type="button"
+          :class="SECONDARY_BUTTON_CLASS"
+          :aria-expanded="isEvidenceOpen"
+          :aria-controls="evidenceId"
+          @click="isEvidenceOpen = !isEvidenceOpen"
+        >
+          {{ isEvidenceOpen ? 'Ocultar evidencia' : 'Ver evidencia' }}
+        </button>
+      </div>
+    </div>
+
+    <DayPicker v-if="isPickerOpen" :slots="slots" :busy-days="busyDays" @pick="choose" />
+    <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
+
+    <div
+      v-if="isEvidenceOpen"
+      :id="evidenceId"
+      class="flex flex-col gap-1 border-t border-border pt-3"
+    >
+      <span class="text-[13px] font-semibold text-ink-soft">Piezas que lo respaldan</span>
+      <p v-if="pick.evidence.length === 0" class="text-sm text-muted-foreground">
+        Este tema no guardó piezas al empezar la semana.
+      </p>
+      <a
+        v-for="piece in pick.evidence"
+        :key="piece.url"
+        :href="piece.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex flex-wrap justify-between gap-2 rounded-[10px] bg-muted px-3 py-2.5 hover:bg-secondary-hover"
+      >
+        <span class="text-sm font-medium">{{ piece.title }}</span>
+        <span class="text-[13px] text-muted-foreground">{{ evidenceLine(piece) }}</span>
+      </a>
+    </div>
+  </article>
+</template>
