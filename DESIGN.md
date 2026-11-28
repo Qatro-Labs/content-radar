@@ -461,16 +461,18 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
   02:50 UTC").
 - Cualquier dato de ejemplo lleva el chip "Datos de ejemplo".
 - **Esta semana y Calendario** (propuesta C elegida el 28/11, [lienzo](https://claude.ai/artifact/SPhz4VdbFSCZZ7mrNxvPDA#artboard-SemanaEstadosC)):
-  - Navegación con las 5 entradas (Esta semana · Todos los temas · Calendario · Briefs · Tu marca) y, aparte a la
+  - Navegación con las 5 entradas (Radar · Esta semana · Calendario · Briefs · Tu marca) y, aparte a la
     derecha, dos atajos: «Lo que funciona» (la antigua Explorar; Rad lo resalta cuando lleva allí) y «Crear brief».
+  - **El Radar es lo primero que se ve** (28/11, propuesta A): vive en `/` y es la primera entrada; el logo lleva a
+    él y el login vuelve a él. «Esta semana» pasa a `/semana`, y los enlaces a `/temas` abren el Radar con sus filtros.
   - Todo lo que le pasa a un día se ve en su hueco de la franja: «Preparando brief · suele tardar 10–20 s» con una
     barra que solo se mueve mientras dura (quieta con movimiento reducido); el error del brief en el hueco, con
     «Reintentar» y «Quitar del día»; ✕ para quitar y «Deshacer» en el mismo hueco, sin diálogo.
   - Sin sesión, la franja se cambia por «Inicia sesión como miembro del equipo para planear» con su botón; las
     tarjetas siguen con su evidencia y sin «+ Calendario».
   - Con menos temas que días, la línea bajo el título lo dice sin inventar la causa («Esta semana proponemos 2
-    temas; el tercer día puedes elegirlo de Todos los temas») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
-    semana» con un enlace a Todos los temas. Con 0 temas, el título dice «Esta semana ningún tema pasa el filtro».
+    temas; el tercer día puedes elegirlo del Radar») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
+    semana» con un enlace al Radar. Con 0 temas, el título dice «Esta semana ningún tema pasa el filtro».
 - **El coste de operación no aparece en la interfaz** (como mucho, un enlace discreto). Se consulta bajo demanda
   por `GET /costs` y la tool MCP `get_operating_cost` (PR #12).
 

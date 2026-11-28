@@ -11,15 +11,23 @@ export interface NavEntry {
   name: RouteNameValue
   label: string
   icon: Component
-  // Una entrada puede abarcar varias rutas: Todos los temas incluye el expediente de cada tema.
+  // Una entrada puede abarcar varias rutas: el Radar incluye el expediente de cada tema.
   routes: readonly RouteNameValue[]
   agentTarget: string | undefined
   help: string
 }
 
-// Las cinco vistas de la herramienta de contenido (spec §6.1). Rad entra al Radar por
-// «Todos los temas».
+// Las cinco vistas de la herramienta de contenido (spec §6.1), con el Radar primero: es lo
+// principal (28/11, DESIGN.md §9).
 export const NAV_VIEWS: readonly NavEntry[] = [
+  {
+    name: RouteName.Topics,
+    label: 'Radar',
+    icon: Radar,
+    routes: [RouteName.Topics, RouteName.Dossier],
+    agentTarget: AGENT_ANCHOR.navRadar,
+    help: HELP.navTopics,
+  },
   {
     name: RouteName.Week,
     label: 'Esta semana',
@@ -27,14 +35,6 @@ export const NAV_VIEWS: readonly NavEntry[] = [
     routes: [RouteName.Week],
     agentTarget: undefined,
     help: HELP.navWeek,
-  },
-  {
-    name: RouteName.Topics,
-    label: 'Todos los temas',
-    icon: Radar,
-    routes: [RouteName.Topics, RouteName.Dossier],
-    agentTarget: AGENT_ANCHOR.navRadar,
-    help: HELP.navTopics,
   },
   {
     name: RouteName.Calendar,

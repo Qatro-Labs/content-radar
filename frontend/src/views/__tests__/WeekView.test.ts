@@ -126,8 +126,8 @@ async function renderWeek() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'week', component: WeekView },
-      { path: '/temas', name: 'topics', component: Blank },
+      { path: '/semana', name: 'week', component: WeekView },
+      { path: '/', name: 'topics', component: Blank },
       { path: '/calendario', name: 'calendar', component: Blank },
       { path: '/create', name: 'create', component: Blank },
       { path: '/marca', name: 'brand', component: Blank },
@@ -135,7 +135,7 @@ async function renderWeek() {
       { path: '/login', name: 'login', component: Blank },
     ],
   })
-  await router.push('/')
+  await router.push('/semana')
   await router.isReady()
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(() => h(RouterView), { global: { plugins: [router, [VueQueryPlugin, { queryClient }]] } })

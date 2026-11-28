@@ -26,7 +26,7 @@ const reason = computed(() => recommendationReasonText(opportunity))
       :class="[SECONDARY_ON_CANVAS_CLASS, 'self-start']"
     >
       <ChevronLeft class="size-4 text-ink-soft" aria-hidden="true" />
-      Todos los temas
+      Radar
     </RouterLink>
     <LifecycleChip
       :lifecycle="opportunity.lifecycle"

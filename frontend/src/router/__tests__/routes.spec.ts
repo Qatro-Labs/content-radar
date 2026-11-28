@@ -28,8 +28,8 @@ describe('routes', () => {
   })
 
   it.each([
-    ['/', 'week'],
-    ['/temas', 'topics'],
+    ['/', 'topics'],
+    ['/semana', 'week'],
     ['/calendario', 'calendar'],
     ['/briefs', 'briefs'],
   ])('%s opens %s', async (path, name) => {
@@ -40,11 +40,12 @@ describe('routes', () => {
     expect(router.currentRoute.value.name).toBe(name)
   })
 
-  it('an old radar link on / goes to /temas with the same query', async () => {
+  it('an old /temas link opens the radar on / with the same query', async () => {
     const router = await loadRouter()
 
-    await router.push('/?tab=ranking&lifecycle=emerging&selected=opp_1')
+    await router.push('/temas?tab=ranking&lifecycle=emerging&selected=opp_1')
 
+    expect(router.currentRoute.value.path).toBe('/')
     expect(router.currentRoute.value.name).toBe('topics')
     expect(router.currentRoute.value.query).toEqual({
       tab: 'ranking',
@@ -53,11 +54,11 @@ describe('routes', () => {
     })
   })
 
-  it('a query that is not the radar one stays on the week', async () => {
+  it('an unknown path opens the radar', async () => {
     const router = await loadRouter()
 
-    await router.push('/?utm_source=telegram')
+    await router.push('/no-existe')
 
-    expect(router.currentRoute.value.name).toBe('week')
+    expect(router.currentRoute.value.name).toBe('topics')
   })
 })

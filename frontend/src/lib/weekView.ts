@@ -75,7 +75,7 @@ export function filledCount(slots: readonly Schemas['WeekSlot'][]): string {
 export function shortfallNote(picks: number, days: number): string | null {
   if (picks >= days) return null
   if (picks === 0) {
-    return 'Solo proponemos temas que se pueden publicar ya o con un ángulo propio. Puedes llenar tus días desde Todos los temas.'
+    return 'Solo proponemos temas que se pueden publicar ya o con un ángulo propio. Puedes llenar tus días desde el Radar.'
   }
   const missing = days - picks
   const proposed = picks === 1 ? '1 tema' : `${picks} temas`
@@ -83,7 +83,7 @@ export function shortfallNote(picks: number, days: number): string | null {
     missing === 1
       ? `el ${ORDINAL_DAY[days - 1]} día puedes elegirlo`
       : `los otros ${missing} días puedes elegirlos`
-  return `Esta semana proponemos ${proposed}; ${rest} de Todos los temas.`
+  return `Esta semana proponemos ${proposed}; ${rest} del Radar.`
 }
 
 export function topicFigures(o: Pick<Schemas['Opportunity'], 'source_count' | 'outlier_count'>) {
@@ -106,7 +106,7 @@ export interface FreeSlotText {
 }
 
 // Los primeros huecos libres esperan a los temas que aún no tienen día; los que sobran no tendrán
-// tema propuesto y llevan a Todos los temas.
+// tema propuesto y llevan al Radar.
 export function freeSlotTexts(freeSlots: number, unscheduledPicks: number): FreeSlotText[] {
   return Array.from({ length: freeSlots }, (_, index) =>
     index < unscheduledPicks

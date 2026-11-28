@@ -9,7 +9,7 @@ const auth = vi.hoisted(() => ({
 
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn(() => ({ auth })) }))
 // La portada real arrastra la API: aquí solo importa a dónde lleva la navegación.
-vi.mock('@/views/WeekView.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/views/TopicsView.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/views/LoginView.vue', () => ({ default: { render: () => null } }))
 
 async function loadRouter() {
@@ -49,7 +49,7 @@ describe('auth guard', () => {
 
     await router.push('/')
 
-    expect(router.currentRoute.value.name).toBe('week')
+    expect(router.currentRoute.value.name).toBe('topics')
   })
 
   it('waits for a slow session before deciding, so a signed-in reload never hits the login', async () => {
@@ -65,7 +65,7 @@ describe('auth guard', () => {
     })
     await navigation
 
-    expect(router.currentRoute.value.name).toBe('week')
+    expect(router.currentRoute.value.name).toBe('topics')
   })
 
   it('does not redirect when the login is optional', async () => {
@@ -74,7 +74,7 @@ describe('auth guard', () => {
 
     await router.push('/')
 
-    expect(router.currentRoute.value.name).toBe('week')
+    expect(router.currentRoute.value.name).toBe('topics')
   })
 
   it('does not redirect when the login is required but Supabase is not configured', async () => {
@@ -84,6 +84,6 @@ describe('auth guard', () => {
 
     await router.push('/')
 
-    expect(router.currentRoute.value.name).toBe('week')
+    expect(router.currentRoute.value.name).toBe('topics')
   })
 })

@@ -3,8 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { hasSession } from '@/composables/useAuth'
 import { BRIEF_PARAM } from '@/lib/briefView'
 import { AUTH_REQUIRED, supabase } from '@/lib/supabase'
-import { RADAR_QUERY_KEYS } from '@/lib/radarQuery'
-import WeekView from '@/views/WeekView.vue'
+import TopicsView from '@/views/TopicsView.vue'
 
 import { createAuthGuard } from './authGuard'
 import { RouteName } from './routeNames'
@@ -23,23 +22,20 @@ export const router = createRouter({
     return false
   },
   routes: [
+    // El Radar es lo primero que se ve (28/11). Cabe en la ventana en escritorio: lo largo se
+    // desplaza dentro de su tarjeta.
     {
       path: '/',
-      name: RouteName.Week,
-      component: WeekView,
-      // El Radar vivía en `/`: los enlaces compartidos y las vistas de Rad con sus filtros siguen
-      // abriendo el Radar, ahora en `/temas`.
-      beforeEnter: (to) =>
-        RADAR_QUERY_KEYS.some((key) => key in to.query)
-          ? { name: RouteName.Topics, query: to.query }
-          : true,
-    },
-    // El Radar cabe en la ventana en escritorio: lo largo se desplaza dentro de su tarjeta.
-    {
-      path: '/temas',
       name: RouteName.Topics,
-      component: () => import('@/views/TopicsView.vue'),
+      component: TopicsView,
       meta: { fitsViewport: true },
+    },
+    // Durante la entrega 3 el Radar vivió en `/temas`: sus enlaces siguen abriéndolo, con sus filtros.
+    { path: '/temas', redirect: (to) => ({ name: RouteName.Topics, query: to.query }) },
+    {
+      path: '/semana',
+      name: RouteName.Week,
+      component: () => import('@/views/WeekView.vue'),
     },
     {
       path: '/explore',
@@ -76,7 +72,7 @@ export const router = createRouter({
       name: RouteName.Login,
       component: () => import('@/views/LoginView.vue'),
     },
-    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Week } },
+    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Topics } },
   ],
 })
 

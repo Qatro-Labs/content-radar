@@ -24,7 +24,7 @@ function isCurrent(name: string): boolean {
        estado de los datos solo cabe desde 1280px; por debajo se oculta. -->
   <header class="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-x-6">
     <RouterLink
-      :to="{ name: RouteName.Week }"
+      :to="{ name: RouteName.Topics }"
       class="order-1 flex h-11 shrink-0 items-center gap-2 rounded-[10px] font-display text-xl font-bold tracking-[-0.03em] whitespace-nowrap md:order-none"
     >
       <span class="size-3.5 rounded-[4px] bg-signal" aria-hidden="true" />

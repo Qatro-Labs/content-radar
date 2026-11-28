@@ -57,12 +57,12 @@ describe('weekView', () => {
 
   it.each([
     [3, 3, null],
-    [2, 3, 'Esta semana proponemos 2 temas; el tercer día puedes elegirlo de Todos los temas.'],
-    [1, 3, 'Esta semana proponemos 1 tema; los otros 2 días puedes elegirlos de Todos los temas.'],
+    [2, 3, 'Esta semana proponemos 2 temas; el tercer día puedes elegirlo del Radar.'],
+    [1, 3, 'Esta semana proponemos 1 tema; los otros 2 días puedes elegirlos del Radar.'],
     [
       0,
       3,
-      'Solo proponemos temas que se pueden publicar ya o con un ángulo propio. Puedes llenar tus días desde Todos los temas.',
+      'Solo proponemos temas que se pueden publicar ya o con un ángulo propio. Puedes llenar tus días desde el Radar.',
     ],
   ])('shortfallNote with %i topics for %i days', (picks, days, note) => {
     expect(shortfallNote(picks, days)).toBe(note)

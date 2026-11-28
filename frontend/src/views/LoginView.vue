@@ -30,7 +30,7 @@ const errorMessage = ref<string | null>(null)
 
 function goToApp() {
   const redirect = safeRedirect(route.query[REDIRECT_PARAM])
-  return router.replace(redirect ?? { name: RouteName.Week })
+  return router.replace(redirect ?? { name: RouteName.Topics })
 }
 
 // Con sesión, el login no tiene nada que enseñar: al entrar y al abrir /login ya con sesión.
@@ -68,7 +68,7 @@ async function submit() {
       <p class="text-[15px] text-ink-soft">
         Este despliegue no tiene Supabase configurado. El Radar funciona igual, sin iniciar sesión.
       </p>
-      <RouterLink :to="{ name: RouteName.Week }" :class="SECONDARY_BUTTON_CLASS" class="mt-2">
+      <RouterLink :to="{ name: RouteName.Topics }" :class="SECONDARY_BUTTON_CLASS" class="mt-2">
         Ir al Radar
       </RouterLink>
     </section>

@@ -149,7 +149,7 @@ function briefLink(briefId: number) {
             :to="{ name: RouteName.Topics }"
             class="text-sm font-semibold text-foreground"
           >
-            Elegir de Todos los temas
+            Elegir del Radar
           </RouterLink>
         </div>
       </li>

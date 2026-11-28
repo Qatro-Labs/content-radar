@@ -116,7 +116,7 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
         :to="{ name: RouteName.Topics }"
         class="self-start py-3 text-[15px] font-semibold"
       >
-        Ver todos los temas ({{ view.total_topics }}) →
+        Ver los {{ view.total_topics }} temas en el Radar →
       </RouterLink>
     </template>
   </div>

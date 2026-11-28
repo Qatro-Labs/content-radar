@@ -4,10 +4,10 @@ import { currentNavEntry, NAV_SHORTCUTS, NAV_VIEWS } from '@/lib/navigation'
 import { AGENT_ANCHOR } from '@/lib/agentTargets'
 
 describe('navigation', () => {
-  it('has the five views of the content tool, in order', () => {
+  it('has the five views, with the radar first', () => {
     expect(NAV_VIEWS.map((v) => v.label)).toEqual([
+      'Radar',
       'Esta semana',
-      'Todos los temas',
       'Calendario',
       'Briefs',
       'Tu marca',
@@ -19,9 +19,7 @@ describe('navigation', () => {
   })
 
   it('keeps the anchors Rad presses to reach the radar and Explorar', () => {
-    expect(NAV_VIEWS.find((v) => v.label === 'Todos los temas')?.agentTarget).toBe(
-      AGENT_ANCHOR.navRadar,
-    )
+    expect(NAV_VIEWS.find((v) => v.label === 'Radar')?.agentTarget).toBe(AGENT_ANCHOR.navRadar)
     expect(NAV_SHORTCUTS.find((s) => s.label === 'Lo que funciona')?.agentTarget).toBe(
       AGENT_ANCHOR.navExplore,
     )
@@ -29,8 +27,8 @@ describe('navigation', () => {
 
   it.each([
     ['week', 'Esta semana'],
-    ['topics', 'Todos los temas'],
-    ['dossier', 'Todos los temas'],
+    ['topics', 'Radar'],
+    ['dossier', 'Radar'],
     ['calendar', 'Calendario'],
     ['briefs', 'Briefs'],
     ['brand', 'Tu marca'],
