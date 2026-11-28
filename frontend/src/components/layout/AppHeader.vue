@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ChartLine, Palette, PenLine, Radar } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 
 import { USING_FIXTURES } from '@/api/opportunities'
-import { AGENT_ANCHOR } from '@/lib/agentTargets'
 import { HELP } from '@/lib/helpText'
+import { currentNavEntry, NAV_SHORTCUTS, NAV_VIEWS } from '@/lib/navigation'
 import { RouteName } from '@/router'
 
 import AuthControl from './AuthControl.vue'
@@ -14,45 +13,8 @@ import SearchButton from './SearchButton.vue'
 
 const route = useRoute()
 
-// Una vista de la nav puede abarcar varias rutas: Explorar incluye el expediente de cada tema.
-const views = [
-  {
-    name: RouteName.Discover,
-    label: 'Radar',
-    icon: Radar,
-    routes: [RouteName.Discover],
-    agentTarget: AGENT_ANCHOR.navRadar,
-    help: HELP.navRadar,
-  },
-  {
-    name: RouteName.Explore,
-    label: 'Explorar',
-    icon: ChartLine,
-    routes: [RouteName.Explore, RouteName.Dossier],
-    agentTarget: AGENT_ANCHOR.navExplore,
-    help: HELP.navExplore,
-  },
-  // Rad no actúa en Crear ni en Tu marca: no necesitan ancla.
-  {
-    name: RouteName.Create,
-    label: 'Crear',
-    icon: PenLine,
-    routes: [RouteName.Create],
-    agentTarget: undefined,
-    help: HELP.navCreate,
-  },
-  {
-    name: RouteName.Brand,
-    label: 'Tu marca',
-    icon: Palette,
-    routes: [RouteName.Brand],
-    agentTarget: undefined,
-    help: HELP.navBrand,
-  },
-] as const
-
-function isCurrent(routes: readonly string[]): boolean {
-  return typeof route.name === 'string' && routes.includes(route.name)
+function isCurrent(name: string): boolean {
+  return currentNavEntry(route.name)?.name === name
 }
 </script>
 
@@ -62,7 +24,7 @@ function isCurrent(routes: readonly string[]): boolean {
        estado de los datos solo cabe desde 1280px; por debajo se oculta. -->
   <header class="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-x-6">
     <RouterLink
-      :to="{ name: RouteName.Discover }"
+      :to="{ name: RouteName.Week }"
       class="order-1 flex h-11 shrink-0 items-center gap-2 rounded-[10px] font-display text-xl font-bold tracking-[-0.03em] whitespace-nowrap md:order-none"
     >
       <span class="size-3.5 rounded-[4px] bg-signal" aria-hidden="true" />
@@ -73,11 +35,11 @@ function isCurrent(routes: readonly string[]): boolean {
       aria-label="Vistas"
       class="order-4 flex w-full items-center gap-1 md:order-none md:w-auto md:shrink-0"
     >
-      <HoverHint v-for="view in views" :key="view.name" :text="view.help">
+      <HoverHint v-for="view in NAV_VIEWS" :key="view.name" :text="view.help">
         <RouterLink
           :to="{ name: view.name }"
           :data-agent="view.agentTarget"
-          :aria-current="isCurrent(view.routes) ? 'page' : undefined"
+          :aria-current="isCurrent(view.name) ? 'page' : undefined"
           class="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground md:flex-none"
         >
           <component :is="view.icon" class="size-4 shrink-0" :stroke-width="2" aria-hidden="true" />
@@ -90,9 +52,30 @@ function isCurrent(routes: readonly string[]): boolean {
       <SearchButton />
     </div>
 
+    <!-- Atajos aparte de las cinco vistas (DESIGN.md §9). Por debajo de 1280px, solo el icono. -->
+    <div role="group" aria-label="Atajos" class="order-3 flex shrink-0 gap-2 md:order-none">
+      <HoverHint v-for="shortcut in NAV_SHORTCUTS" :key="shortcut.name" :text="shortcut.help">
+        <RouterLink
+          :to="{ name: shortcut.name }"
+          :data-agent="shortcut.agentTarget"
+          :aria-current="isCurrent(shortcut.name) ? 'page' : undefined"
+          :aria-label="shortcut.label"
+          class="flex h-11 items-center gap-2 rounded-[10px] bg-card px-3 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-secondary-hover aria-[current=page]:bg-foreground aria-[current=page]:text-background"
+        >
+          <component
+            :is="shortcut.icon"
+            class="size-4 shrink-0"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+          <span class="hidden xl:inline">{{ shortcut.label }}</span>
+        </RouterLink>
+      </HoverHint>
+    </div>
+
     <div class="hidden shrink-0 items-center gap-x-4 xl:flex">
       <HoverHint :text="HELP.lastCollection"><DataStatus /></HoverHint>
-      <HoverHint v-if="route.name === RouteName.Discover" :text="HELP.period">
+      <HoverHint v-if="route.name === RouteName.Topics" :text="HELP.period">
         <span class="text-[13px] font-medium whitespace-nowrap text-ink-soft">Últimos 7 días</span>
       </HoverHint>
     </div>

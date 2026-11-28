@@ -23,7 +23,10 @@ export const GROWTH_HELP: Record<Schemas['GrowthStatus'], string> = {
 
 export const HELP = {
   // Navegación y cabecera
-  navRadar: 'Qué temas de IA conviene publicar esta semana, ordenados por oportunidad.',
+  navWeek: 'Los temas que te proponemos esta semana y el día en que publicas cada uno.',
+  navTopics: 'Todos los temas analizados, en el radar o en lista, ordenados por oportunidad.',
+  navCalendar: 'Lo que ya tiene día: próximas piezas, publicadas y exportación a tu calendario.',
+  navBriefs: 'Todos los briefs del equipo, guardados con su versión.',
   navExplore:
     'Todas las piezas de todos los temas, ordenadas por cuánto rinden frente a lo normal en su canal.',
   navCreate:

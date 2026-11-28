@@ -296,6 +296,126 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/week': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Week
+     * @description Los temas de esta semana (se congelan con la primera lectura), los huecos de los días de
+     *     publicación del perfil y lo que ya tiene día.
+     */
+    get: operations['read_week_api_v1_week_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/calendar': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Calendar
+     * @description El calendario por semanas. Las filas sin `entry` son días del perfil sin tema (solo en la
+     *     semana actual).
+     */
+    get: operations['read_calendar_api_v1_calendar_get']
+    put?: never
+    /**
+     * Schedule Topic
+     * @description Pone un tema de la semana (`pick_id`) o de «Todos los temas» (`opportunity_id`) en un día de
+     *     publicación del perfil y escribe su brief con el canal y el formato de ese día. Si el brief
+     *     falla, el día queda elegido con `brief_error` y se reintenta con `/calendar/{id}/brief`.
+     */
+    post: operations['schedule_topic_api_v1_calendar_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/calendar.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Export Csv */
+    get: operations['export_csv_api_v1_calendar_csv_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/calendar.ics': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Export Ics */
+    get: operations['export_ics_api_v1_calendar_ics_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/calendar/{entry_id}/brief': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Retry Brief */
+    post: operations['retry_brief_api_v1_calendar__entry_id__brief_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/calendar/{entry_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Delete Entry
+     * @description Quita el tema del día. Su brief sigue en «Briefs del equipo».
+     */
+    delete: operations['delete_entry_api_v1_calendar__entry_id__delete']
+    options?: never
+    head?: never
+    /** Update Entry */
+    patch: operations['update_entry_api_v1_calendar__entry_id__patch']
+    trace?: never
+  }
   '/health': {
     parameters: {
       query?: never
@@ -483,6 +603,87 @@ export interface components {
        */
       created_at: string
     }
+    /** CalendarEntry */
+    CalendarEntry: {
+      /** Id */
+      id: number
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      day: components['schemas']['Weekday']
+      channel: components['schemas']['BriefPlatform']
+      format: components['schemas']['BriefFormat']
+      status: components['schemas']['EntryStatus']
+      /** Pick Id */
+      pick_id: number
+      /** Opportunity Id */
+      opportunity_id: string
+      /** Topic */
+      topic: string
+      /**
+       * Brief Id
+       * @description None mientras el brief no está listo
+       */
+      brief_id: number | null
+      /**
+       * Brief Error
+       * @description Por qué falló el último intento de brief
+       */
+      brief_error: string | null
+      /**
+       * Angle
+       * @description Del brief guardado; None sin brief
+       */
+      angle: string | null
+      /**
+       * Hook
+       * @description Del brief guardado; None sin brief o sin gancho
+       */
+      hook: string | null
+      /** Published At */
+      published_at: string | null
+      /**
+       * Outside Profile
+       * @description El perfil ya no publica ese día
+       */
+      outside_profile: boolean
+    }
+    /** CalendarList */
+    CalendarList: {
+      tab: components['schemas']['CalendarTab']
+      /** Weeks */
+      weeks: components['schemas']['CalendarWeek'][]
+    }
+    /** CalendarRow */
+    CalendarRow: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      day: components['schemas']['Weekday']
+      channel: components['schemas']['BriefPlatform']
+      format: components['schemas']['BriefFormat']
+      /** @description None: hueco del perfil sin tema */
+      entry: components['schemas']['CalendarEntry'] | null
+    }
+    /**
+     * CalendarTab
+     * @enum {string}
+     */
+    CalendarTab: 'upcoming' | 'published' | 'all'
+    /** CalendarWeek */
+    CalendarWeek: {
+      /**
+       * Week Start
+       * Format: date
+       */
+      week_start: string
+      /** Rows */
+      rows: components['schemas']['CalendarRow'][]
+    }
     /** CitedOpportunity */
     CitedOpportunity: {
       /** Id */
@@ -610,6 +811,11 @@ export interface components {
       /** Model */
       model: string
     }
+    /**
+     * EntryStatus
+     * @enum {string}
+     */
+    EntryStatus: 'brief_pending' | 'brief_ready' | 'published'
     /**
      * ErrorCode
      * @enum {string}
@@ -1186,6 +1392,14 @@ export interface components {
        */
       created_at: string
     }
+    /** ScheduleRequest */
+    ScheduleRequest: {
+      day: components['schemas']['Weekday']
+      /** Pick Id */
+      pick_id?: number | null
+      /** Opportunity Id */
+      opportunity_id?: string | null
+    }
     /**
      * ScoreBreakdown
      * @description Desglose del Opportunity Score, calculado en Python (CLAUDE.md §7).
@@ -1367,6 +1581,11 @@ export interface components {
        */
       opportunity_id: string
     }
+    /** UpdateEntryRequest */
+    UpdateEntryRequest: {
+      /** Published */
+      published: boolean
+    }
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -1379,6 +1598,74 @@ export interface components {
       input?: unknown
       /** Context */
       ctx?: Record<string, never>
+    }
+    /** WeekPick */
+    WeekPick: {
+      /** Id */
+      id: number
+      /**
+       * Position
+       * @description Puesto en la semana, desde 1
+       */
+      position: number
+      /** @description Copia congelada al empezar la semana */
+      opportunity: components['schemas']['Opportunity']
+      /** Evidence */
+      evidence: components['schemas']['Evidence'][]
+      /**
+       * Entry Id
+       * @description Entrada del calendario; None si no tiene día
+       */
+      entry_id: number | null
+    }
+    /** WeekSlot */
+    WeekSlot: {
+      day: components['schemas']['Weekday']
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      channel: components['schemas']['BriefPlatform']
+      format: components['schemas']['BriefFormat']
+      entry: components['schemas']['CalendarEntry'] | null
+    }
+    /** WeekView */
+    WeekView: {
+      /**
+       * Week Start
+       * Format: date
+       */
+      week_start: string
+      /**
+       * Week End
+       * Format: date
+       */
+      week_end: string
+      /**
+       * Target Count
+       * @description Días de publicación del perfil
+       */
+      target_count: number
+      /**
+       * Picks
+       * @description Los temas de la semana, en orden de ranking
+       */
+      picks: components['schemas']['WeekPick'][]
+      /** Slots */
+      slots: components['schemas']['WeekSlot'][]
+      /**
+       * Extra Entries
+       * @description Entradas en días que el perfil ya no tiene
+       */
+      extra_entries: components['schemas']['CalendarEntry'][]
+      /**
+       * Total Topics
+       * @description Todos los temas de la ejecución servida
+       */
+      total_topics: number
+      /** Can Edit */
+      can_edit: boolean
     }
     /**
      * Weekday
@@ -1914,6 +2201,243 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ProfileRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_week_api_v1_week_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['WeekView']
+        }
+      }
+    }
+  }
+  read_calendar_api_v1_calendar_get: {
+    parameters: {
+      query?: {
+        tab?: components['schemas']['CalendarTab']
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CalendarList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  schedule_topic_api_v1_calendar_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ScheduleRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CalendarEntry']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_csv_api_v1_calendar_csv_get: {
+    parameters: {
+      query?: {
+        tab?: components['schemas']['CalendarTab']
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_ics_api_v1_calendar_ics_get: {
+    parameters: {
+      query?: {
+        tab?: components['schemas']['CalendarTab']
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  retry_brief_api_v1_calendar__entry_id__brief_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        entry_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CalendarEntry']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_entry_api_v1_calendar__entry_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        entry_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  update_entry_api_v1_calendar__entry_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        entry_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateEntryRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CalendarEntry']
         }
       }
       /** @description Validation Error */

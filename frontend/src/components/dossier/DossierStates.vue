@@ -86,10 +86,7 @@ const SKELETON_PIECES = 4
       <p class="text-[17px] leading-[1.55] text-ink-soft">
         Este tema no está en el análisis servido: los temas cambian entre ejecuciones.
       </p>
-      <RouterLink
-        :to="{ name: RouteName.Discover }"
-        :class="[SECONDARY_BUTTON_CLASS, 'self-start']"
-      >
+      <RouterLink :to="{ name: RouteName.Topics }" :class="[SECONDARY_BUTTON_CLASS, 'self-start']">
         Volver al Radar
       </RouterLink>
     </template>

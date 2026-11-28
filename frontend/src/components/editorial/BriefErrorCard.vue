@@ -30,7 +30,7 @@ const message = computed(() =>
     <p role="alert" class="text-[17px] leading-[1.55] text-ink-soft">{{ message }}</p>
     <RouterLink
       v-if="status === BRIEF_NOT_FOUND"
-      :to="{ name: RouteName.Discover }"
+      :to="{ name: RouteName.Topics }"
       :class="SECONDARY_BUTTON_CLASS"
     >
       Volver al Radar

@@ -22,7 +22,7 @@ const reason = computed(() => recommendationReasonText(opportunity))
   <div class="flex min-w-0 flex-[999_1_640px] flex-col gap-4 pt-1 pb-2">
     <!-- Vuelve al Radar con el tema seleccionado, para seguir comparándolo con el resto (D13). -->
     <RouterLink
-      :to="{ name: RouteName.Discover, query: { selected: opportunity.id } }"
+      :to="{ name: RouteName.Topics, query: { selected: opportunity.id } }"
       :class="[SECONDARY_ON_CANVAS_CLASS, 'self-start']"
     >
       <ChevronLeft class="size-4 text-ink-soft" aria-hidden="true" />

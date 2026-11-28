@@ -170,13 +170,13 @@ export function navigationRoute(nav: Navigation): RouteLocationRaw {
   if (nav.screen === 'dossier' && nav.opportunity_id) {
     return { name: RouteName.Dossier, params: { id: nav.opportunity_id } }
   }
-  if (nav.screen === 'radar') return { name: RouteName.Discover }
+  if (nav.screen === 'radar') return { name: RouteName.Topics }
   const query = nav.search ? { [EXPLORE_TEXT_PARAM]: nav.search } : {}
   return { name: RouteName.Explore, query }
 }
 
 export function screenOf(routeName: RouteRecordNameGeneric | null | undefined): AgentScreen | null {
-  if (routeName === RouteName.Discover) return 'radar'
+  if (routeName === RouteName.Topics) return 'radar'
   if (routeName === RouteName.Explore) return 'explore'
   if (routeName === RouteName.Dossier) return 'dossier'
   return null

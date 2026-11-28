@@ -3,7 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { hasSession } from '@/composables/useAuth'
 import { BRIEF_PARAM } from '@/lib/briefView'
 import { AUTH_REQUIRED, supabase } from '@/lib/supabase'
-import DiscoverView from '@/views/DiscoverView.vue'
+import { RADAR_QUERY_KEYS } from '@/lib/radarQuery'
+import WeekView from '@/views/WeekView.vue'
 
 import { createAuthGuard } from './authGuard'
 import { RouteName } from './routeNames'
@@ -22,8 +23,24 @@ export const router = createRouter({
     return false
   },
   routes: [
+    {
+      path: '/',
+      name: RouteName.Week,
+      component: WeekView,
+      // El Radar vivía en `/`: los enlaces compartidos y las vistas de Rad con sus filtros siguen
+      // abriendo el Radar, ahora en `/temas`.
+      beforeEnter: (to) =>
+        RADAR_QUERY_KEYS.some((key) => key in to.query)
+          ? { name: RouteName.Topics, query: to.query }
+          : true,
+    },
     // El Radar cabe en la ventana en escritorio: lo largo se desplaza dentro de su tarjeta.
-    { path: '/', name: RouteName.Discover, component: DiscoverView, meta: { fitsViewport: true } },
+    {
+      path: '/temas',
+      name: RouteName.Topics,
+      component: () => import('@/views/TopicsView.vue'),
+      meta: { fitsViewport: true },
+    },
     {
       path: '/explore',
       name: RouteName.Explore,
@@ -33,6 +50,16 @@ export const router = createRouter({
       path: '/explore/:id',
       name: RouteName.Dossier,
       component: () => import('@/views/DossierView.vue'),
+    },
+    {
+      path: '/calendario',
+      name: RouteName.Calendar,
+      component: () => import('@/views/CalendarView.vue'),
+    },
+    {
+      path: '/briefs',
+      name: RouteName.Briefs,
+      component: () => import('@/views/BriefsView.vue'),
     },
     {
       path: '/create',
@@ -49,7 +76,7 @@ export const router = createRouter({
       name: RouteName.Login,
       component: () => import('@/views/LoginView.vue'),
     },
-    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Discover } },
+    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Week } },
   ],
 })
 

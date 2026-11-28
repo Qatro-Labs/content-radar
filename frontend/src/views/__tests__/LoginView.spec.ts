@@ -23,7 +23,7 @@ async function renderLoginAt(url: string, { guarded = false } = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'discover', component: Blank },
+      { path: '/', name: 'week', component: Blank },
       { path: '/explore/:id', name: 'dossier', component: Blank },
       { path: '/login', name: 'login', component: LoginView },
     ],
@@ -108,7 +108,7 @@ describe('LoginView', () => {
     auth.getSession.mockResolvedValue({ data: { session: SESSION }, error: null })
     auth.signOut.mockResolvedValue({ error: null })
     const router = await renderLoginAt('/login', { guarded: true })
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('discover'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('week'))
 
     const { useAuth } = await import('@/composables/useAuth')
     await useAuth().signOut()
@@ -117,7 +117,7 @@ describe('LoginView', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 
-  it('goes to the Radar when the redirect points outside the app', async () => {
+  it('goes to the week when the redirect points outside the app', async () => {
     auth.signInWithPassword.mockResolvedValue({
       data: { session: SESSION, user: SESSION.user },
       error: null,
@@ -126,10 +126,10 @@ describe('LoginView', () => {
 
     await submitCredentials()
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('discover'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('week'))
   })
 
-  it('goes to the Radar after signing in without a redirect', async () => {
+  it('goes to the week after signing in without a redirect', async () => {
     auth.signInWithPassword.mockResolvedValue({
       data: { session: SESSION, user: SESSION.user },
       error: null,
@@ -138,10 +138,10 @@ describe('LoginView', () => {
 
     await submitCredentials()
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('discover'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('week'))
   })
 
-  it('sends a signed-in visitor straight to the Radar without showing the form', async () => {
+  it('sends a signed-in visitor straight to the week without showing the form', async () => {
     let resolveSession: (value: unknown) => void = () => {}
     auth.getSession.mockReturnValue(new Promise((done) => (resolveSession = done)))
     const router = await renderLoginAt('/login')
@@ -151,7 +151,7 @@ describe('LoginView', () => {
 
     resolveSession({ data: { session: SESSION }, error: null })
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('discover'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('week'))
     expect(screen.queryByLabelText('Correo')).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Sesión iniciada' })).toBeNull()
   })

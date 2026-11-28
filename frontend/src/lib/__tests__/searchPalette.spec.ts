@@ -125,7 +125,7 @@ describe('topicDestination', () => {
     })
   })
 
-  it.each([RouteName.Discover, RouteName.Explore, RouteName.Dossier, undefined])(
+  it.each([RouteName.Topics, RouteName.Explore, RouteName.Dossier, undefined])(
     'opens the dossier from anywhere else (%s)',
     (routeName) => {
       expect(topicDestination(routeName, 'opp_b')).toEqual({

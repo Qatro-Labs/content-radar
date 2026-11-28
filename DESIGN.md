@@ -460,6 +460,17 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
   segmento `latam_es` se rotula "En español". Visible siempre: desde cuándo se monitorea ("Datos desde el 17/10,
   02:50 UTC").
 - Cualquier dato de ejemplo lleva el chip "Datos de ejemplo".
+- **Esta semana y Calendario** (propuesta C elegida el 28/11, [lienzo](https://claude.ai/artifact/SPhz4VdbFSCZZ7mrNxvPDA#artboard-SemanaEstadosC)):
+  - Navegación con las 5 entradas (Esta semana · Todos los temas · Calendario · Briefs · Tu marca) y, aparte a la
+    derecha, dos atajos: «Lo que funciona» (la antigua Explorar; Rad lo resalta cuando lleva allí) y «Crear brief».
+  - Todo lo que le pasa a un día se ve en su hueco de la franja: «Preparando brief · suele tardar 10–20 s» con una
+    barra que solo se mueve mientras dura (quieta con movimiento reducido); el error del brief en el hueco, con
+    «Reintentar» y «Quitar del día»; ✕ para quitar y «Deshacer» en el mismo hueco, sin diálogo.
+  - Sin sesión, la franja se cambia por «Inicia sesión como miembro del equipo para planear» con su botón; las
+    tarjetas siguen con su evidencia y sin «+ Calendario».
+  - Con menos temas que días, la línea bajo el título lo explica («Esta semana solo 2 temas pasan el filtro; el
+    tercer día puedes elegir de Todos los temas») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
+    semana» con un enlace a Todos los temas. Con 0 temas, el título dice «Esta semana ningún tema pasa el filtro».
 - **El coste de operación no aparece en la interfaz** (como mucho, un enlace discreto). Se consulta bajo demanda
   por `GET /costs` y la tool MCP `get_operating_cost` (PR #12).
 
