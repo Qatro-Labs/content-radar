@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated
@@ -62,18 +63,26 @@ def get_brief_limiter() -> RateLimiter:
     return _limiter
 
 
-async def admit_brief(
-    # Sin uso aquí: obliga a FastAPI a validar el cuerpo antes, así un 422 no gasta cupo.
-    body: BriefCreate,
-    request: Request,
-    limiter: Annotated[RateLimiter, Depends(get_brief_limiter)],
-) -> AsyncIterator[None]:
+@asynccontextmanager
+async def brief_admission(request: Request, limiter: RateLimiter) -> AsyncIterator[None]:
+    """Cupo y concurrencia de cualquier petición que escribe un brief con el LLM: también la usa
+    el calendario al elegir un día."""
     if _slots.locked():
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, BUSY_MESSAGE)
     async with _slots:
         result = limiter.check(client_ip(request), datetime.now(UTC))
         if result is not LimitResult.OK:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, LIMIT_MESSAGES[result])
+        yield
+
+
+async def admit_brief(
+    # Sin uso aquí: obliga a FastAPI a validar el cuerpo antes, así un 422 no gasta cupo.
+    body: BriefCreate,
+    request: Request,
+    limiter: Annotated[RateLimiter, Depends(get_brief_limiter)],
+) -> AsyncIterator[None]:
+    async with brief_admission(request, limiter):
         yield
 
 

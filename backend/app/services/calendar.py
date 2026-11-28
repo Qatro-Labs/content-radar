@@ -1,0 +1,271 @@
+"""Los días elegidos de la semana y su brief (spec §6.2 y §7.2).
+
+Elegir un día guarda la entrada antes de llamar al LLM: si el brief falla, el día sigue elegido con
+su error y se puede reintentar. El brief se escribe con la ejecución de la que salió el tema, no con
+la servida, porque la semana está congelada.
+"""
+
+import datetime as dt
+from dataclasses import dataclass
+
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.editorial.briefs import Briefer
+from app.models import CalendarEntryRecord, EditorialBriefRecord, WeeklyPickRecord
+from app.schemas.editorial import BriefFormat, BriefPlatform, BriefRequest
+from app.schemas.profile import RadarProfile, Weekday
+from app.schemas.week import CalendarEntry, EntryStatus, ScheduleRequest
+from app.services import user_briefs
+from app.services.editorial import BriefError
+from app.services.opportunities import get_served, served_run_id
+from app.services.week import day_date, load_profile, to_entry, week_start
+
+DAY_TAKEN = "Ese día ya tiene un tema."
+TOPIC_TAKEN = "Ese tema ya está en el calendario."
+DAY_NOT_IN_PROFILE = "Tu marca no publica ese día."
+ENTRY_NOT_FOUND = "No está en el calendario del equipo."
+TOPIC_NOT_FOUND = "Ese tema no está en la semana ni en los temas actuales."
+HAS_BRIEF = "Este día ya tiene su brief."
+NO_PROFILE = "Tu marca no tiene días de publicación."
+
+
+class CalendarError(Exception):
+    """El mensaje se puede mostrar a la persona."""
+
+
+class NotFound(CalendarError):
+    pass
+
+
+class Conflict(CalendarError):
+    pass
+
+
+class Invalid(CalendarError):
+    pass
+
+
+@dataclass(frozen=True)
+class Team:
+    workspace_id: int
+    user_id: str
+
+
+async def _profile(session: AsyncSession, workspace_id: int) -> RadarProfile:
+    profile = await load_profile(session, workspace_id)
+    if profile is None:
+        raise Invalid(NO_PROFILE)
+    return profile
+
+
+async def _pick_for(
+    session: AsyncSession, team: Team, request: ScheduleRequest, start: dt.date
+) -> WeeklyPickRecord:
+    this_week = (
+        WeeklyPickRecord.workspace_id == team.workspace_id,
+        WeeklyPickRecord.week_start == start,
+    )
+    if request.pick_id is not None:
+        pick = await session.scalar(
+            select(WeeklyPickRecord).where(*this_week, WeeklyPickRecord.id == request.pick_id)
+        )
+        if pick is None:
+            raise NotFound(TOPIC_NOT_FOUND)
+        return pick
+    assert request.opportunity_id is not None  # lo garantiza ScheduleRequest
+    pick = await session.scalar(
+        select(WeeklyPickRecord).where(
+            *this_week, WeeklyPickRecord.opportunity_id == request.opportunity_id
+        )
+    )
+    if pick is not None:
+        return pick
+    return await _extra_pick(session, team, request.opportunity_id, start)
+
+
+async def _extra_pick(
+    session: AsyncSession, team: Team, opportunity_id: str, start: dt.date
+) -> WeeklyPickRecord:
+    """Un tema de «Todos los temas» que no está en la semana: se congela como extra."""
+    served = await get_served(session, opportunity_id)
+    run_id = await served_run_id(session)
+    if served is None or run_id is None:
+        raise NotFound(TOPIC_NOT_FOUND)
+    last = await session.scalar(
+        select(func.max(WeeklyPickRecord.position)).where(
+            WeeklyPickRecord.workspace_id == team.workspace_id,
+            WeeklyPickRecord.week_start == start,
+        )
+    )
+    pick = WeeklyPickRecord(
+        workspace_id=team.workspace_id,
+        week_start=start,
+        run_id=run_id,
+        opportunity_id=opportunity_id,
+        position=(last or 0) + 1,
+        selected=False,
+        payload=served.opportunity.model_dump(mode="json"),
+        evidence=[e.model_dump(mode="json") for e in served.evidence],
+    )
+    session.add(pick)
+    await session.flush()
+    return pick
+
+
+async def _taken_message(session: AsyncSession, team: Team, date: dt.date) -> str:
+    busy = await session.scalar(
+        select(CalendarEntryRecord.id).where(
+            CalendarEntryRecord.workspace_id == team.workspace_id,
+            CalendarEntryRecord.date == date,
+        )
+    )
+    return DAY_TAKEN if busy is not None else TOPIC_TAKEN
+
+
+async def schedule(
+    session: AsyncSession,
+    team: Team,
+    request: ScheduleRequest,
+    *,
+    briefer: Briefer | None,
+    now: dt.datetime,
+) -> CalendarEntry:
+    profile = await _profile(session, team.workspace_id)
+    day = next((d for d in profile.publishing_days if d.day == request.day), None)
+    if day is None:
+        raise Invalid(DAY_NOT_IN_PROFILE)
+    start = week_start(now)
+    date = day_date(start, request.day)
+    pick = await _pick_for(session, team, request, start)
+    entry = CalendarEntryRecord(
+        workspace_id=team.workspace_id,
+        weekly_pick_id=pick.id,
+        date=date,
+        day=request.day.value,
+        channel=day.channel.value,
+        format=day.format.value,
+        status=EntryStatus.BRIEF_PENDING.value,
+        created_by=team.user_id,
+    )
+    session.add(entry)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise Conflict(await _taken_message(session, team, date)) from None
+    await _write_brief(session, team, entry, pick, profile, briefer=briefer, now=now)
+    return await load_entry(session, team.workspace_id, entry.id)
+
+
+async def _write_brief(
+    session: AsyncSession,
+    team: Team,
+    entry: CalendarEntryRecord,
+    pick: WeeklyPickRecord,
+    profile: RadarProfile,
+    *,
+    briefer: Briefer | None,
+    now: dt.datetime,
+) -> None:
+    request = BriefRequest(
+        opportunity_id=pick.opportunity_id,
+        platform=BriefPlatform(entry.channel),
+        goal=profile.goal,
+        format=BriefFormat(entry.format),
+    )
+    entry_id, pick_run = entry.id, pick.run_id
+    try:
+        brief = await user_briefs.create_brief(
+            session,
+            request,
+            workspace_id=team.workspace_id,
+            created_by=team.user_id,
+            parent_brief_id=None,
+            briefer=briefer,
+            now=now,
+            run_id=pick_run,
+        )
+        update = {"brief_id": brief.id, "brief_error": None, "status": EntryStatus.BRIEF_READY}
+    except BriefError as e:
+        update = {"brief_error": str(e)}
+    # Se relee: `create_brief` confirma su propia transacción.
+    fresh = await session.get(CalendarEntryRecord, entry_id, populate_existing=True)
+    assert fresh is not None
+    for field, value in update.items():
+        setattr(fresh, field, value)
+    await session.commit()
+
+
+async def _entry_record(
+    session: AsyncSession, workspace_id: int, entry_id: int
+) -> CalendarEntryRecord:
+    entry = await session.scalar(
+        select(CalendarEntryRecord).where(
+            CalendarEntryRecord.id == entry_id, CalendarEntryRecord.workspace_id == workspace_id
+        )
+    )
+    if entry is None:
+        raise NotFound(ENTRY_NOT_FOUND)
+    return entry
+
+
+async def load_entry(session: AsyncSession, workspace_id: int, entry_id: int) -> CalendarEntry:
+    row = (
+        await session.execute(
+            select(CalendarEntryRecord, WeeklyPickRecord, EditorialBriefRecord)
+            .join(WeeklyPickRecord, WeeklyPickRecord.id == CalendarEntryRecord.weekly_pick_id)
+            .outerjoin(
+                EditorialBriefRecord, EditorialBriefRecord.id == CalendarEntryRecord.brief_id
+            )
+            .where(
+                CalendarEntryRecord.id == entry_id,
+                CalendarEntryRecord.workspace_id == workspace_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+    ).first()
+    if row is None:
+        raise NotFound(ENTRY_NOT_FOUND)
+    profile = await load_profile(session, workspace_id)
+    days: set[Weekday] = {d.day for d in profile.publishing_days} if profile else set()
+    return to_entry(row[0], row[1], row[2], days)
+
+
+async def retry_brief(
+    session: AsyncSession,
+    team: Team,
+    entry_id: int,
+    *,
+    briefer: Briefer | None,
+    now: dt.datetime,
+) -> CalendarEntry:
+    entry = await _entry_record(session, team.workspace_id, entry_id)
+    if entry.brief_id is not None:
+        raise Conflict(HAS_BRIEF)
+    pick = await session.get(WeeklyPickRecord, entry.weekly_pick_id)
+    assert pick is not None  # FK
+    profile = await _profile(session, team.workspace_id)
+    await _write_brief(session, team, entry, pick, profile, briefer=briefer, now=now)
+    return await load_entry(session, team.workspace_id, entry_id)
+
+
+async def set_published(
+    session: AsyncSession, workspace_id: int, entry_id: int, *, published: bool, now: dt.datetime
+) -> CalendarEntry:
+    entry = await _entry_record(session, workspace_id, entry_id)
+    if published:
+        entry.status, entry.published_at = EntryStatus.PUBLISHED, now
+    else:
+        ready = entry.brief_id is not None
+        entry.status = EntryStatus.BRIEF_READY if ready else EntryStatus.BRIEF_PENDING
+        entry.published_at = None
+    await session.commit()
+    return await load_entry(session, workspace_id, entry_id)
+
+
+async def unschedule(session: AsyncSession, workspace_id: int, entry_id: int) -> None:
+    entry = await _entry_record(session, workspace_id, entry_id)
+    await session.delete(entry)
+    await session.commit()

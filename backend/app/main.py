@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.routes import (
     agent,
     bulk,
+    calendar,
     costs,
     editorial,
     me,
@@ -55,6 +56,7 @@ api_v1.include_router(editorial.router)
 api_v1.include_router(me.router)
 api_v1.include_router(workspace.router)
 api_v1.include_router(week.router)
+api_v1.include_router(calendar.router)
 app.include_router(api_v1)
 
 

@@ -55,6 +55,7 @@ async def create_brief(
     parent_brief_id: int | None,
     briefer: Briefer | None,
     now: datetime,
+    run_id: int | None = None,
 ) -> EditorialBrief:
     """El brief, guardado como versión del workspace solo si llegan `workspace_id` y `created_by`;
     si falta alguno no se guarda (`id` y `version` None). `ParentBriefNotFound` si el padre no es un
@@ -62,7 +63,7 @@ async def create_brief(
     # Antes del LLM: un padre ajeno no gasta una llamada.
     if workspace_id is not None and created_by is not None and parent_brief_id is not None:
         await _parent_root(session, workspace_id, parent_brief_id)
-    brief = await generate_metered_brief(session, request, briefer=briefer, now=now)
+    brief = await generate_metered_brief(session, request, briefer=briefer, now=now, run_id=run_id)
     if workspace_id is None or created_by is None:
         return brief
     saved = await _save(
@@ -72,6 +73,7 @@ async def create_brief(
         workspace_id=workspace_id,
         created_by=created_by,
         parent_brief_id=parent_brief_id,
+        run_id=run_id,
     )
     return brief.model_copy(update={"id": saved.id, "version": saved.version})
 
@@ -84,10 +86,12 @@ async def _save(
     workspace_id: int,
     created_by: str,
     parent_brief_id: int | None,
+    run_id: int | None,
 ) -> _SavedVersion:
     await session.execute(WORKSPACE_LOCK, {"key": f"editorial_briefs:{workspace_id}"})
     request_json = request.model_dump(mode="json")
-    run_id = await served_run_id(session)
+    if run_id is None:
+        run_id = await served_run_id(session)
     if parent_brief_id is None:
         same = Record.run_id.is_not_distinct_from(run_id)
         root_id = None
