@@ -4,11 +4,13 @@ from app.models.editorial import EditorialBriefRecord
 from app.models.jev import JevJudgment
 from app.models.llm import LlmEvaluation
 from app.models.opportunities import OpportunityRecord
+from app.models.planning import CalendarEntryRecord, WeeklyPickRecord
 from app.models.signals import ContentItem, MetricSnapshot, PipelineRun, Source
 from app.models.workspaces import RadarProfileRecord, WorkspaceMemberRecord, WorkspaceRecord
 
 __all__ = [
     "Base",
+    "CalendarEntryRecord",
     "ContentItem",
     "EditorialBriefRecord",
     "JevJudgment",
@@ -19,6 +21,7 @@ __all__ = [
     "RadarProfileRecord",
     "Source",
     "UsageEvent",
+    "WeeklyPickRecord",
     "WorkspaceMemberRecord",
     "WorkspaceRecord",
 ]
