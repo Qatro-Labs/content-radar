@@ -78,3 +78,27 @@ class ScheduleRequest(BaseModel):
 
 class UpdateEntryRequest(BaseModel):
     published: bool
+
+
+class CalendarTab(StrEnum):
+    UPCOMING = "upcoming"
+    PUBLISHED = "published"
+    ALL = "all"
+
+
+class CalendarRow(BaseModel):
+    date: dt.date
+    day: Weekday
+    channel: BriefPlatform
+    format: BriefFormat
+    entry: CalendarEntry | None = Field(description="None: hueco del perfil sin tema")
+
+
+class CalendarWeek(BaseModel):
+    week_start: dt.date
+    rows: list[CalendarRow]
+
+
+class CalendarList(BaseModel):
+    tab: CalendarTab
+    weeks: list[CalendarWeek]

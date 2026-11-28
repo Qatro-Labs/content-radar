@@ -7,12 +7,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent.limits import RateLimiter
 from app.api.routes.editorial import brief_admission, get_brief_limiter, get_briefer
 from app.api.routes.week import get_now
-from app.api.workspace_access import WorkspaceAccess, require_editor
+from app.api.workspace_access import WorkspaceAccess, require_editor, workspace_access
 from app.db.session import get_session
 from app.editorial.briefs import Briefer
-from app.schemas.week import CalendarEntry, ScheduleRequest, UpdateEntryRequest
+from app.schemas.week import (
+    CalendarEntry,
+    CalendarList,
+    CalendarTab,
+    ScheduleRequest,
+    UpdateEntryRequest,
+)
 from app.services import calendar
 from app.services.calendar import Team
+from app.services.calendar_export import entries_to_ics, rows_to_csv
 
 router = APIRouter(tags=["calendar"])
 
@@ -31,6 +38,49 @@ def team_of(access: WorkspaceAccess) -> Team:
 
 def http_error(e: calendar.CalendarError) -> HTTPException:
     return HTTPException(ERROR_STATUS[type(e)], str(e))
+
+
+@router.get("/calendar", response_model=CalendarList)
+async def read_calendar(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    access: Annotated[WorkspaceAccess, Depends(workspace_access)],
+    now: Annotated[datetime, Depends(get_now)],
+    tab: CalendarTab = CalendarTab.UPCOMING,
+) -> CalendarList:
+    """El calendario por semanas. Las filas sin `entry` son días del perfil sin tema (solo en la
+    semana actual)."""
+    return await calendar.list_calendar(session, access.workspace.id, tab, now=now)
+
+
+def _download(body: str, media_type: str, filename: str) -> Response:
+    return Response(
+        body,
+        media_type=f"{media_type}; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/calendar.csv", response_class=Response)
+async def export_csv(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    access: Annotated[WorkspaceAccess, Depends(workspace_access)],
+    now: Annotated[datetime, Depends(get_now)],
+    tab: CalendarTab = CalendarTab.ALL,
+) -> Response:
+    listed = await calendar.list_calendar(session, access.workspace.id, tab, now=now)
+    return _download(rows_to_csv(calendar.export_rows(listed)), "text/csv", "calendario.csv")
+
+
+@router.get("/calendar.ics", response_class=Response)
+async def export_ics(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    access: Annotated[WorkspaceAccess, Depends(workspace_access)],
+    now: Annotated[datetime, Depends(get_now)],
+    tab: CalendarTab = CalendarTab.ALL,
+) -> Response:
+    listed = await calendar.list_calendar(session, access.workspace.id, tab, now=now)
+    ics = entries_to_ics(calendar.export_rows(listed), now)
+    return _download(ics, "text/calendar", "calendario.ics")
 
 
 @router.post("/calendar", response_model=CalendarEntry, status_code=status.HTTP_201_CREATED)

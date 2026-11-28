@@ -16,11 +16,28 @@ from app.editorial.briefs import Briefer
 from app.models import CalendarEntryRecord, EditorialBriefRecord, WeeklyPickRecord
 from app.schemas.editorial import BriefFormat, BriefPlatform, BriefRequest
 from app.schemas.profile import RadarProfile, Weekday
-from app.schemas.week import CalendarEntry, EntryStatus, ScheduleRequest
+from app.schemas.week import (
+    CalendarEntry,
+    CalendarList,
+    CalendarRow,
+    CalendarTab,
+    CalendarWeek,
+    EntryStatus,
+    ScheduleRequest,
+)
 from app.services import user_briefs
+from app.services.calendar_export import ExportRow
 from app.services.editorial import BriefError
 from app.services.opportunities import get_served, served_run_id
-from app.services.week import day_date, load_profile, to_entry, week_start
+from app.services.week import (
+    WEEK_TIMEZONE,
+    day_date,
+    entries_between,
+    load_profile,
+    slots_for,
+    to_entry,
+    week_start,
+)
 
 DAY_TAKEN = "Ese día ya tiene un tema."
 TOPIC_TAKEN = "Ese tema ya está en el calendario."
@@ -269,3 +286,80 @@ async def unschedule(session: AsyncSession, workspace_id: int, entry_id: int) ->
     entry = await _entry_record(session, workspace_id, entry_id)
     await session.delete(entry)
     await session.commit()
+
+
+STATUS_LABEL = {
+    EntryStatus.BRIEF_PENDING: "Preparando brief",
+    EntryStatus.BRIEF_READY: "Brief listo",
+    EntryStatus.PUBLISHED: "Publicada",
+}
+
+
+def _in_tab(entry: CalendarEntry, tab: CalendarTab, today: dt.date) -> bool:
+    if tab is CalendarTab.PUBLISHED:
+        return entry.status is EntryStatus.PUBLISHED
+    if tab is CalendarTab.UPCOMING:
+        return entry.date >= today and entry.status is not EntryStatus.PUBLISHED
+    return True
+
+
+def _empty_slots(
+    profile: RadarProfile | None,
+    taken: set[dt.date],
+    tab: CalendarTab,
+    *,
+    now: dt.datetime,
+    today: dt.date,
+) -> list[CalendarRow]:
+    """Los huecos «Sin tema» solo existen en la semana actual: es la única congelada."""
+    if tab is CalendarTab.PUBLISHED or profile is None:
+        return []
+    return [
+        CalendarRow(date=s.date, day=s.day, channel=s.channel, format=s.format, entry=None)
+        for s in slots_for(week_start(now), profile.publishing_days, [])
+        if s.date not in taken and (tab is CalendarTab.ALL or s.date >= today)
+    ]
+
+
+async def list_calendar(
+    session: AsyncSession, workspace_id: int, tab: CalendarTab, *, now: dt.datetime
+) -> CalendarList:
+    profile = await load_profile(session, workspace_id)
+    profile_days = {d.day for d in profile.publishing_days} if profile else set()
+    today = now.astimezone(WEEK_TIMEZONE).date()
+    entries = await entries_between(
+        session, workspace_id, first=None, last=None, profile_days=profile_days
+    )
+    rows = [
+        CalendarRow(date=e.date, day=e.day, channel=e.channel, format=e.format, entry=e)
+        for e in entries
+        if _in_tab(e, tab, today)
+    ]
+    rows += _empty_slots(profile, {e.date for e in entries}, tab, now=now, today=today)
+    # Lo próximo, de hoy en adelante; lo publicado y el histórico, lo más reciente primero.
+    rows.sort(key=lambda r: r.date, reverse=tab is not CalendarTab.UPCOMING)
+    weeks: dict[dt.date, list[CalendarRow]] = {}
+    for r in rows:
+        weeks.setdefault(r.date - dt.timedelta(days=r.date.weekday()), []).append(r)
+    return CalendarList(
+        tab=tab, weeks=[CalendarWeek(week_start=s, rows=rs) for s, rs in weeks.items()]
+    )
+
+
+def export_rows(listed: CalendarList) -> list[ExportRow]:
+    return [
+        ExportRow(
+            entry_id=r.entry.id,
+            date=r.date,
+            day=r.day,
+            topic=r.entry.topic,
+            format=r.format,
+            channel=r.channel,
+            status=STATUS_LABEL[r.entry.status],
+            angle=r.entry.angle,
+            hook=r.entry.hook,
+        )
+        for w in listed.weeks
+        for r in w.rows
+        if r.entry is not None
+    ]
