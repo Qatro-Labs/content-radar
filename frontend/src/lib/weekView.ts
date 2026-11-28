@@ -70,16 +70,20 @@ export function filledCount(slots: readonly Schemas['WeekSlot'][]): string {
   return `${filled} de ${slots.length} días con tema`
 }
 
-// Spec §6.2: con menos temas que días se dice por qué, nunca se rellena (CLAUDE.md §2.3).
+// Spec §6.2: con menos temas que días se dice, nunca se rellena (CLAUDE.md §2.3). Con temas, la
+// frase no da la causa: también faltan si la marca añadió días después de congelar la semana.
 export function shortfallNote(picks: number, days: number): string | null {
   if (picks >= days) return null
   if (picks === 0) {
     return 'Solo proponemos temas que se pueden publicar ya o con un ángulo propio. Puedes llenar tus días desde Todos los temas.'
   }
   const missing = days - picks
-  const passes = picks === 1 ? '1 tema pasa' : `${picks} temas pasan`
-  const rest = missing === 1 ? `el ${ORDINAL_DAY[days - 1]} día` : `los otros ${missing} días`
-  return `Esta semana solo ${passes} el filtro; ${rest} puedes elegir de Todos los temas.`
+  const proposed = picks === 1 ? '1 tema' : `${picks} temas`
+  const rest =
+    missing === 1
+      ? `el ${ORDINAL_DAY[days - 1]} día puedes elegirlo`
+      : `los otros ${missing} días puedes elegirlos`
+  return `Esta semana proponemos ${proposed}; ${rest} de Todos los temas.`
 }
 
 export function topicFigures(o: Pick<Schemas['Opportunity'], 'source_count' | 'outlier_count'>) {
@@ -130,6 +134,7 @@ export interface SlotState {
   entry: Schemas['CalendarEntry'] | null
   message: string | null
   offersAllTopics: boolean
+  canUndo: boolean
 }
 
 // Lo que la vista está haciendo y la API aún no refleja: el día que se está eligiendo, el brief que
@@ -137,18 +142,19 @@ export interface SlotState {
 export interface PendingWork {
   scheduling: { day: Weekday; topic: string } | null
   retryingEntryId: number | null
-  removingEntryId: number | null
+  // Quitadas a la espera de borrarse; solo `undoEntryId` se puede deshacer todavía.
+  removingEntryIds: readonly number[]
+  undoEntryId: number | null
 }
 
-// Una entrada sin brief y sin error no debería quedar así; si queda, se ofrece reintentar.
-export const BRIEF_NOT_READY = 'El brief no está listo.'
-
 function entryKind(entry: Schemas['CalendarEntry'], pending: PendingWork): SlotKind {
-  if (entry.id === pending.removingEntryId) return 'undo'
+  if (pending.removingEntryIds.includes(entry.id)) return 'undo'
   if (entry.id === pending.retryingEntryId) return 'preparing'
   if (entry.status === 'published') return 'published'
   if (entry.status === 'brief_ready') return 'ready'
-  return 'error'
+  // Sin error, el brief se está escribiendo (quizá desde otra pestaña). Si se quedó colgado, la API
+  // ya lo devuelve con su error.
+  return entry.brief_error === null ? 'preparing' : 'error'
 }
 
 export function slotStates(view: Schemas['WeekView'], pending: PendingWork): SlotState[] {
@@ -159,11 +165,18 @@ export function slotStates(view: Schemas['WeekView'], pending: PendingWork): Slo
   const freeTexts = freeSlotTexts(view.slots.filter(isFree).length, unscheduled - inFlight)
   let freeIndex = 0
   return view.slots.map((slot): SlotState => {
-    const base = { slot, label: slotLabel(slot), message: null, offersAllTopics: false }
+    const base = {
+      slot,
+      label: slotLabel(slot),
+      message: null,
+      offersAllTopics: false,
+      canUndo: false,
+    }
     if (slot.entry !== null) {
       const kind = entryKind(slot.entry, pending)
-      const message = kind === 'error' ? (slot.entry.brief_error ?? BRIEF_NOT_READY) : null
-      return { ...base, kind, topic: slot.entry.topic, entry: slot.entry, message }
+      const message = kind === 'error' ? slot.entry.brief_error : null
+      const canUndo = slot.entry.id === pending.undoEntryId
+      return { ...base, kind, topic: slot.entry.topic, entry: slot.entry, message, canUndo }
     }
     if (scheduling !== null && slot.day === scheduling.day) {
       return { ...base, kind: 'preparing', topic: scheduling.topic, entry: null }

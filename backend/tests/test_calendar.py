@@ -1,6 +1,6 @@
 """Elegir día, reintentar el brief, marcar como publicada y quitar (`/calendar`)."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -296,3 +296,38 @@ async def test_writes_need_a_member(session, client, workspace, headers, expecte
 
     assert response.status_code == expected
     assert await count(session, CalendarEntryRecord) == 0
+
+
+async def _pending_without_error(session, client, *, minutes_ago: int) -> int:
+    pick = (await week_with_brief_topic(session, client))["picks"][0]
+    entry = (
+        await client.post(CALENDAR, json={"pick_id": pick["id"], "day": "mon"}, headers=MEMBER)
+    ).json()
+    record = await session.get(CalendarEntryRecord, entry["id"])
+    assert record is not None
+    record.brief_id, record.brief_error, record.status = None, None, "brief_pending"
+    record.created_at = func.now() - timedelta(minutes=minutes_ago)
+    await session.commit()
+    return entry["id"]
+
+
+async def test_a_brief_still_being_written_cannot_be_retried(session, client, workspace):
+    entry_id = await _pending_without_error(session, client, minutes_ago=0)
+
+    shown = (await client.get(WEEK)).json()["slots"][0]["entry"]
+    response = await client.post(f"{CALENDAR}/{entry_id}/brief", headers=MEMBER)
+
+    assert shown["status"] == "brief_pending" and shown["brief_error"] is None
+    assert response.status_code == 409
+
+
+async def test_a_brief_stuck_for_minutes_shows_as_interrupted_and_can_be_retried(
+    session, client, workspace
+):
+    entry_id = await _pending_without_error(session, client, minutes_ago=5)
+
+    shown = (await client.get(WEEK)).json()["slots"][0]["entry"]
+    response = await client.post(f"{CALENDAR}/{entry_id}/brief", headers=MEMBER)
+
+    assert shown["brief_error"] == "El brief se interrumpió; inténtalo de nuevo"
+    assert response.status_code == 200 and response.json()["status"] == "brief_ready"

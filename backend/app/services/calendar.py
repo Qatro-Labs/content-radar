@@ -31,6 +31,7 @@ from app.services.editorial import BriefError
 from app.services.opportunities import get_served, served_run_id
 from app.services.week import (
     WEEK_TIMEZONE,
+    brief_is_stale,
     day_date,
     entries_between,
     load_profile,
@@ -45,6 +46,7 @@ DAY_NOT_IN_PROFILE = "Tu marca no publica ese día."
 ENTRY_NOT_FOUND = "No está en el calendario del equipo."
 TOPIC_NOT_FOUND = "Ese tema no está en la semana ni en los temas actuales."
 HAS_BRIEF = "Este día ya tiene su brief."
+BRIEF_IN_PROGRESS = "El brief de este día se está preparando."
 NO_PROFILE = "Tu marca no tiene días de publicación."
 
 
@@ -231,7 +233,7 @@ async def _entry_record(
 async def load_entry(session: AsyncSession, workspace_id: int, entry_id: int) -> CalendarEntry:
     row = (
         await session.execute(
-            select(CalendarEntryRecord, WeeklyPickRecord, EditorialBriefRecord)
+            select(CalendarEntryRecord, WeeklyPickRecord, EditorialBriefRecord, brief_is_stale())
             .join(WeeklyPickRecord, WeeklyPickRecord.id == CalendarEntryRecord.weekly_pick_id)
             .outerjoin(
                 EditorialBriefRecord, EditorialBriefRecord.id == CalendarEntryRecord.brief_id
@@ -247,7 +249,7 @@ async def load_entry(session: AsyncSession, workspace_id: int, entry_id: int) ->
         raise NotFound(ENTRY_NOT_FOUND)
     profile = await load_profile(session, workspace_id)
     days: set[Weekday] = {d.day for d in profile.publishing_days} if profile else set()
-    return to_entry(row[0], row[1], row[2], days)
+    return to_entry(row[0], row[1], row[2], days, stale=row[3])
 
 
 async def retry_brief(
@@ -261,6 +263,10 @@ async def retry_brief(
     entry = await _entry_record(session, team.workspace_id, entry_id)
     if entry.brief_id is not None:
         raise Conflict(HAS_BRIEF)
+    # Sin error y reciente: otra petición está escribiendo el brief; repetirlo pagaría dos veces.
+    stale = await session.scalar(select(brief_is_stale()).where(CalendarEntryRecord.id == entry.id))
+    if entry.brief_error is None and not stale:
+        raise Conflict(BRIEF_IN_PROGRESS)
     pick = await session.get(WeeklyPickRecord, entry.weekly_pick_id)
     assert pick is not None  # FK
     profile = await _profile(session, team.workspace_id)

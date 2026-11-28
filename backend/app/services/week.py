@@ -8,7 +8,7 @@ import datetime as dt
 from collections.abc import Sequence
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, text
+from sqlalchemy import ColumnElement, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,6 +34,15 @@ DAYS_PER_WEEK = 7
 WEEKLY_RECOMMENDATIONS = {Recommendation.PUBLISH_NOW, Recommendation.FIND_ANGLE}
 WEEKDAY_ORDER = list(Weekday)
 FREEZE_LOCK = text("select pg_advisory_xact_lock(hashtext(:key))")
+# Un brief tarda 10–20 s. Una entrada sin brief ni error más allá de esto se quedó a medias (el
+# proceso se cayó durante la llamada al LLM): se muestra como error y se puede reintentar.
+BRIEF_STALE_AFTER = dt.timedelta(minutes=2)
+BRIEF_INTERRUPTED = "El brief se interrumpió; inténtalo de nuevo"
+
+
+def brief_is_stale() -> ColumnElement[bool]:
+    # Reloj de la DB, el mismo que escribió `created_at`.
+    return CalendarEntryRecord.created_at < func.now() - BRIEF_STALE_AFTER
 
 
 class NoServedRun(Exception):
@@ -107,7 +116,10 @@ def to_entry(
     pick: WeeklyPickRecord,
     brief: EditorialBriefRecord | None,
     profile_days: set[Weekday],
+    *,
+    stale: bool,
 ) -> CalendarEntry:
+    interrupted = stale and entry.brief_id is None and entry.brief_error is None
     saved = EditorialBrief.model_validate(brief.brief | {"id": brief.id}) if brief else None
     return CalendarEntry(
         id=entry.id,
@@ -120,7 +132,7 @@ def to_entry(
         opportunity_id=pick.opportunity_id,
         topic=Opportunity.model_validate(pick.payload).topic,
         brief_id=entry.brief_id,
-        brief_error=entry.brief_error,
+        brief_error=BRIEF_INTERRUPTED if interrupted else entry.brief_error,
         angle=saved.angle if saved else None,
         hook=saved.hook if saved else None,
         published_at=entry.published_at,
@@ -137,7 +149,7 @@ async def entries_between(
     profile_days: set[Weekday],
 ) -> list[CalendarEntry]:
     query = (
-        select(CalendarEntryRecord, WeeklyPickRecord, EditorialBriefRecord)
+        select(CalendarEntryRecord, WeeklyPickRecord, EditorialBriefRecord, brief_is_stale())
         .join(WeeklyPickRecord, WeeklyPickRecord.id == CalendarEntryRecord.weekly_pick_id)
         .outerjoin(EditorialBriefRecord, EditorialBriefRecord.id == CalendarEntryRecord.brief_id)
         .where(CalendarEntryRecord.workspace_id == workspace_id)
@@ -148,7 +160,7 @@ async def entries_between(
     if last is not None:
         query = query.where(CalendarEntryRecord.date <= last)
     rows = await session.execute(query)
-    return [to_entry(e, p, b, profile_days) for e, p, b in rows]
+    return [to_entry(e, p, b, profile_days, stale=stale) for e, p, b, stale in rows]
 
 
 def slots_for(

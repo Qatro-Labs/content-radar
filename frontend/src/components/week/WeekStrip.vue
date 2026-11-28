@@ -125,6 +125,7 @@ function briefLink(briefId: number) {
             >
           </span>
           <button
+            v-if="state.canUndo"
             type="button"
             :class="cn(SMALL_PRIMARY_CLASS, 'self-start')"
             @click="emit('undo')"

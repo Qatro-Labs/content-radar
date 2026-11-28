@@ -15,7 +15,10 @@ export function useWeekPlanner(view: MaybeRefOrGetter<Schemas['WeekView'] | unde
   const schedule = useScheduleTopic()
   const retry = useRetryBrief()
   const unschedule = useUnschedule()
-  const removingEntryId = ref<number | null>(null)
+  // La entrada en su ventana de «Deshacer» y las que ya se están borrando: las dos se ven como
+  // quitadas, pero solo la primera se puede deshacer.
+  const undoEntryId = ref<number | null>(null)
+  const deletingEntryIds = ref<number[]>([])
   let removalTimer: ReturnType<typeof setTimeout> | undefined
 
   function topicOfPick(pickId: number): string {
@@ -30,7 +33,11 @@ export function useWeekPlanner(view: MaybeRefOrGetter<Schemas['WeekView'] | unde
           ? { day: scheduling.day, topic: topicOfPick(scheduling.pick_id) }
           : null,
       retryingEntryId: retry.isPending.value ? (retry.variables.value ?? null) : null,
-      removingEntryId: removingEntryId.value,
+      undoEntryId: undoEntryId.value,
+      removingEntryIds: [
+        ...deletingEntryIds.value,
+        ...(undoEntryId.value === null ? [] : [undoEntryId.value]),
+      ],
     }
   })
 
@@ -50,21 +57,30 @@ export function useWeekPlanner(view: MaybeRefOrGetter<Schemas['WeekView'] | unde
 
   function commitRemoval() {
     clearTimeout(removalTimer)
-    const entryId = removingEntryId.value
+    const entryId = undoEntryId.value
     if (entryId === null) return
-    // El hueco sigue en «Deshacer» hasta que la semana se recarga sin la entrada.
-    unschedule.mutate(entryId, { onSettled: () => (removingEntryId.value = null) })
+    undoEntryId.value = null
+    deletingEntryIds.value = [...deletingEntryIds.value, entryId]
+    // `mutate` solo avisa al terminar la última llamada; cada borrado necesita su propio aviso. El
+    // hueco sigue quitado hasta que la semana se recarga sin la entrada (onSettled de la mutación).
+    unschedule
+      .mutateAsync(entryId)
+      .catch(() => undefined)
+      .finally(() => {
+        deletingEntryIds.value = deletingEntryIds.value.filter((id) => id !== entryId)
+      })
   }
 
   function remove(entryId: number) {
+    if (deletingEntryIds.value.includes(entryId)) return
     commitRemoval()
-    removingEntryId.value = entryId
+    undoEntryId.value = entryId
     removalTimer = setTimeout(commitRemoval, UNDO_WINDOW_MS)
   }
 
   function undo() {
     clearTimeout(removalTimer)
-    removingEntryId.value = null
+    undoEntryId.value = null
   }
 
   // Salir de la vista durante el Deshacer no deja el tema puesto por sorpresa.

@@ -468,8 +468,8 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
     «Reintentar» y «Quitar del día»; ✕ para quitar y «Deshacer» en el mismo hueco, sin diálogo.
   - Sin sesión, la franja se cambia por «Inicia sesión como miembro del equipo para planear» con su botón; las
     tarjetas siguen con su evidencia y sin «+ Calendario».
-  - Con menos temas que días, la línea bajo el título lo explica («Esta semana solo 2 temas pasan el filtro; el
-    tercer día puedes elegir de Todos los temas») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
+  - Con menos temas que días, la línea bajo el título lo dice sin inventar la causa («Esta semana proponemos 2
+    temas; el tercer día puedes elegirlo de Todos los temas») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
     semana» con un enlace a Todos los temas. Con 0 temas, el título dice «Esta semana ningún tema pasa el filtro».
 - **El coste de operación no aparece en la interfaz** (como mucho, un enlace discreto). Se consulta bajo demanda
   por `GET /costs` y la tool MCP `get_operating_cost` (PR #12).

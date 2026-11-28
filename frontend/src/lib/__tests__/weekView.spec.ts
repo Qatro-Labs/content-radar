@@ -7,6 +7,7 @@ import {
   scheduledLabel,
   shortfallNote,
   slotLabel,
+  slotStates,
   topicFigures,
   weekRange,
   weekTitle,
@@ -56,16 +57,8 @@ describe('weekView', () => {
 
   it.each([
     [3, 3, null],
-    [
-      2,
-      3,
-      'Esta semana solo 2 temas pasan el filtro; el tercer día puedes elegir de Todos los temas.',
-    ],
-    [
-      1,
-      3,
-      'Esta semana solo 1 tema pasa el filtro; los otros 2 días puedes elegir de Todos los temas.',
-    ],
+    [2, 3, 'Esta semana proponemos 2 temas; el tercer día puedes elegirlo de Todos los temas.'],
+    [1, 3, 'Esta semana proponemos 1 tema; los otros 2 días puedes elegirlos de Todos los temas.'],
     [
       0,
       3,
@@ -107,5 +100,29 @@ describe('weekView', () => {
       'YouTube · 28/11 · rinde 3,4×',
     )
     expect(evidenceLine({ ...base, is_outlier: null, outlier_ratio: null })).toBe('YouTube · 28/11')
+  })
+
+  it.each([
+    [null, 'preparing'],
+    ['No se pudo generar el brief; inténtalo de nuevo', 'error'],
+  ])('a pending brief with error %o is %s', (briefError, kind) => {
+    const pending = {
+      ...ENTRY,
+      status: 'brief_pending',
+      brief_id: null,
+      brief_error: briefError,
+    } as Schemas['CalendarEntry']
+    const view = {
+      picks: [],
+      slots: [slot('mon', '2026-11-30', pending)],
+    } as unknown as Schemas['WeekView']
+    const none = {
+      scheduling: null,
+      retryingEntryId: null,
+      removingEntryIds: [],
+      undoEntryId: null,
+    }
+
+    expect(slotStates(view, none)[0]!.kind).toBe(kind)
   })
 })
