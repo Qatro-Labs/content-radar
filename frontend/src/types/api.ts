@@ -1125,6 +1125,11 @@ export interface components {
       why_it_matters: string
       /** Limitations */
       limitations: string[]
+      /**
+       * Post Idea
+       * @description Idea de post sugerida por el LLM; None sin explicación o si no pasó las comprobaciones
+       */
+      post_idea?: string | null
       /** @description None si el tema no tiene outliers con gancho clasificado */
       outlier_hooks?: components['schemas']['OutlierHooks'] | null
       /**

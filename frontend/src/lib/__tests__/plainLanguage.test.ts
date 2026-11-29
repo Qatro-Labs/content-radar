@@ -7,6 +7,7 @@ import { EXPLORE_FILTER_LABEL } from '@/lib/exploreView'
 import { GROWTH_HELP, HELP, RECOMMENDATION_HELP, SCORE_COMPONENT_HELP } from '@/lib/helpText'
 import { LIFECYCLE_STYLE } from '@/lib/lifecycle'
 import { RECOMMENDATION_LABEL, latamGapLabel } from '@/lib/opportunityFormat'
+import { ACTION_SENTENCES } from '@/lib/plainReading'
 import type { components } from '@/types/api'
 
 type Evidence = components['schemas']['Evidence']
@@ -34,6 +35,7 @@ describe('plain language', () => {
       ...Object.values(SCORE_COMPONENT_HELP),
       ...Object.values(COMPONENT_LABEL),
       ...Object.values(CRITERION_LABEL),
+      ...Object.values(ACTION_SENTENCES),
       ...suggestionsFor({ screen: 'dossier', opportunity_id: 'opp_1' } as Parameters<
         typeof suggestionsFor
       >[0]),

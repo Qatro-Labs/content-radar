@@ -53,4 +53,11 @@ describe('neutralizeOpportunity', () => {
     expect(neutral.opportunity_score).toBe(base.opportunity_score)
     expect(original.why_it_matters).toBe('Importa a la audiencia de 30X.')
   })
+
+  it('rewrites the brand in the post idea and keeps a missing one', () => {
+    expect(neutralizeOpportunity({ ...base, post_idea: 'Lo que 30X enseña' }).post_idea).toBe(
+      'Lo que tu marca enseña',
+    )
+    expect(neutralizeOpportunity({ ...base, post_idea: null }).post_idea).toBeNull()
+  })
 })

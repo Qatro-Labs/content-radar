@@ -33,6 +33,10 @@ export function neutralizeOpportunity<T extends Opportunity>(opportunity: T): T 
         : neutralBrandText(opportunity.recommendation_reason),
     lifecycle_reason: neutralBrandText(opportunity.lifecycle_reason),
     limitations: opportunity.limitations.map(neutralBrandText),
+    post_idea:
+      opportunity.post_idea == null
+        ? opportunity.post_idea
+        : neutralBrandText(opportunity.post_idea),
     audience_fit_criteria:
       opportunity.audience_fit_criteria == null
         ? opportunity.audience_fit_criteria
