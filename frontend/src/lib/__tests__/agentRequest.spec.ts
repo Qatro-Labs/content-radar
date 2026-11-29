@@ -127,7 +127,7 @@ const GENERAL = [
 const ON_TOPIC = [
   'Explícame este tema',
   '¿Qué pieza funcionó mejor y por qué?',
-  '¿Cómo lo contamos para ejecutivos de LATAM?',
+  '¿Cómo se lo contamos a nuestro cliente?',
 ]
 const IN_EXPLORE = [
   '¿Qué piezas rinden más frente a su canal?',

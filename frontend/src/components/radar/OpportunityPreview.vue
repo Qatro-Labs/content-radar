@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import HoverHint from '@/components/layout/HoverHint.vue'
 import InfoTip from '@/components/layout/InfoTip.vue'
 import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
+import PostIdeaBox from '@/components/opportunities/PostIdeaBox.vue'
 import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
 import ScoreRing from '@/components/opportunities/ScoreRing.vue'
 import { countLabel } from '@/lib/evidenceFormat'
@@ -15,11 +16,12 @@ import {
   formatAcceleration,
   formatFit,
   GROWTH_LABEL,
-  recommendationReasonText,
 } from '@/lib/opportunityFormat'
+import { actionSentence, postIdea, whyNowLine } from '@/lib/plainReading'
 import type { RankedOpportunity } from '@/lib/radarView'
 import { AGENT_ANCHOR } from '@/lib/agentTargets'
 import { isDescending } from '@/lib/lifecycle'
+import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 import { RouteName } from '@/router'
 
 const { opportunity, total } = defineProps<{ opportunity: RankedOpportunity; total: number }>()
@@ -45,7 +47,9 @@ const evidenceSummary = computed(() =>
   ].join(SUMMARY_SEPARATOR),
 )
 
-const reason = computed(() => recommendationReasonText(opportunity))
+const action = computed(() => actionSentence(opportunity))
+const whyNow = computed(() => whyNowLine(opportunity))
+const idea = computed(() => postIdea(opportunity))
 
 const tiles = computed<StatTile[]>(() => [
   {
@@ -61,7 +65,7 @@ const tiles = computed<StatTile[]>(() => [
     help: HELP.tileFit,
   },
   {
-    label: 'Outliers',
+    label: 'Rinden 3× o más',
     value: String(opportunity.outlier_count),
     valueClass: '',
     help: HELP.outliers,
@@ -109,25 +113,24 @@ const BUTTON_CLASS =
       </span>
     </div>
 
-    <!-- Ejecuciones anteriores a #23 no traen la regla: sin texto, no "no disponible". -->
+    <!-- B3: la frase de acción sustituye al motivo técnico; «Por qué importa» completo vive en
+         el expediente (D8). -->
     <p
-      v-if="reason"
-      :key="`reason-${opportunity.id}`"
-      class="text-[15px] text-ink-soft"
+      :key="`action-${opportunity.id}`"
+      class="text-[17px] leading-[1.35] font-semibold"
       :class="TEXT_ENTER_CLASS"
     >
-      {{ reason }}
+      {{ action }}
     </p>
-
-    <!-- D8: solo el inicio; el texto entero vive en el expediente. -->
     <p
-      v-if="opportunity.why_it_matters"
+      v-if="whyNow"
       :key="`why-${opportunity.id}`"
-      class="line-clamp-3 text-[15px] leading-[1.55] text-ink-read"
+      class="text-[15px] leading-[1.55] text-ink-read"
       :class="TEXT_ENTER_CLASS"
     >
-      {{ opportunity.why_it_matters }}
+      {{ whyNow }}
     </p>
+    <PostIdeaBox v-if="idea" :key="`idea-${opportunity.id}`" :idea="idea" />
 
     <div class="grid grid-cols-3 gap-2">
       <div
@@ -162,7 +165,7 @@ const BUTTON_CLASS =
       </HoverHint>
       <HoverHint :text="HELP.generateBrief">
         <RouterLink
-          :to="{ name: RouteName.Create, query: { opportunity: opportunity.id } }"
+          :to="{ name: RouteName.Week, query: { [WEEK_BRIEF_PARAM]: opportunity.id } }"
           class="flex-[1_1_160px] bg-secondary text-secondary-foreground hover:bg-secondary-hover"
           :class="BUTTON_CLASS"
         >

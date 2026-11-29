@@ -34,7 +34,7 @@ async function mountAgent(url = '/') {
   const router: Router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: RouteName.Discover, component: Empty },
+      { path: '/', name: RouteName.Topics, component: Empty },
       { path: '/explore', name: RouteName.Explore, component: Empty },
       { path: '/explore/:id', name: RouteName.Dossier, component: Empty },
     ],

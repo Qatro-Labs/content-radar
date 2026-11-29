@@ -388,7 +388,7 @@ describe('radar texts', () => {
     {
       case: 'stages only',
       filter: { lifecycle: ['peaking', 'saturated'] },
-      text: 'Filtro: etapa en pico o saturado. El resto queda atenuado en el radar.',
+      text: 'Filtro: etapa en su punto alto o ya muy cubierto. El resto queda atenuado en el radar.',
     },
     {
       case: 'publish now',
@@ -396,9 +396,24 @@ describe('radar texts', () => {
       text: 'Filtro: para publicar ya. El resto queda atenuado en el radar.',
     },
     {
+      case: 'find angle',
+      filter: { recommendation: 'find_angle' },
+      text: 'Filtro: para darle tu enfoque. El resto queda atenuado en el radar.',
+    },
+    {
+      case: 'wait for case',
+      filter: { recommendation: 'wait_for_case' },
+      text: 'Filtro: que conviene guardar para después. El resto queda atenuado en el radar.',
+    },
+    {
+      case: 'discard',
+      filter: { recommendation: 'discard' },
+      text: 'Filtro: que ya están muy contados. El resto queda atenuado en el radar.',
+    },
+    {
       case: 'stages and LATAM gap',
       filter: { lifecycle: ['peaking', 'saturated'], gap: true },
-      text: 'Filtro: etapa en pico o saturado · con hueco en LATAM. El resto queda atenuado en el radar.',
+      text: 'Filtro: etapa en su punto alto o ya muy cubierto · con poca cobertura en Latinoamérica. El resto queda atenuado en el radar.',
     },
     {
       case: 'confidence and topic',

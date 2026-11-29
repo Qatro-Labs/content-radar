@@ -18,10 +18,12 @@ from app.core.config import get_settings
 from app.editorial.audience import MAX_PIECES, evidence_piece, named_label
 from app.editorial.briefs import (
     PROMPT_VERSION,
+    BrandContext,
     BriefDraft,
     Briefer,
     BriefInput,
     BriefResult,
+    brand_context,
     brief_cache_key,
     request_text,
 )
@@ -42,16 +44,21 @@ from app.models import ContentItem
 from app.schemas.cost import Provider
 from app.schemas.editorial import BriefPoint, BriefRequest, EditorialBrief
 from app.schemas.opportunity import Evidence
+from app.schemas.profile import RadarProfile
 from app.services.classification import load_judgments
 from app.services.costs import record_meter
 from app.services.llm_cache import load_cached, save_results
-from app.services.opportunities import ServedOpportunity, get_served, load_evidence_pieces
+from app.services.opportunities import (
+    ServedOpportunity,
+    get_served,
+    get_served_in_run,
+    load_evidence_pieces,
+)
+from app.services.workspaces import current_profile, get_workspace
 
 log = structlog.get_logger()
 
 EDITORIAL_BRIEF_OPERATION = "editorial_brief"
-# El prompt pide el ángulo "de 30X": el 30 de la marca no es una cifra inventada.
-BRAND_NAME = "30X"
 # `explain_opportunity` solo corre con audience fit; con fit y alguna de estas notas,
 # `why_it_matters` sigue siendo la plantilla y no un texto comprobado.
 UNCHECKED_EXPLANATION_NOTES = {
@@ -116,8 +123,26 @@ async def topic_label(
     return named_label(topic, titles, safe)
 
 
-async def _prepare(session: AsyncSession, request: BriefRequest, now: datetime) -> _Prepared:
-    served = await get_served(session, request.opportunity_id)
+async def load_brand(session: AsyncSession) -> BrandContext | None:
+    """El perfil vigente del workspace por defecto; None si falta el workspace o su perfil."""
+    workspace = await get_workspace(session, get_settings().default_workspace_slug)
+    if workspace is None:
+        return None
+    record = await current_profile(session, workspace.id)
+    if record is None:
+        return None
+    profile = RadarProfile.model_validate(record.profile)
+    return brand_context(workspace.name, profile, record.version)
+
+
+async def _prepare(
+    session: AsyncSession, request: BriefRequest, now: datetime, run_id: int | None
+) -> _Prepared:
+    served = (
+        await get_served(session, request.opportunity_id)
+        if run_id is None
+        else await get_served_in_run(session, run_id, request.opportunity_id)
+    )
     if served is None:
         raise OpportunityNotFound("Oportunidad no encontrada")
     safe = await _safe_pieces(session, served, now)
@@ -137,6 +162,7 @@ async def _prepare(session: AsyncSession, request: BriefRequest, now: datetime) 
         why_it_matters=o.why_it_matters if checked_why else None,
         fit=fit_notes(o),
         pieces=[evidence_piece(p) for p, _ in safe],
+        brand=await load_brand(session),
     )
     return _Prepared(served, brief, {p.url: e for p, e in safe})
 
@@ -161,10 +187,26 @@ async def _draft(
     return key, result.output, result
 
 
+def brand_texts(brand: BrandContext) -> list[str]:
+    return [
+        brand.name,
+        brand.creates_about,
+        brand.audience,
+        brand.target_region,
+        *brand.tone,
+        brand.call_to_action,
+        brand.never_say,
+        brand.out_of_scope,
+    ]
+
+
 def _check(prepared: _Prepared, draft: BriefDraft) -> CheckedBrief | None:
     b = prepared.brief
-    texts = [*b.facts, b.why_it_matters or "", b.platform, b.goal, b.format, BRAND_NAME]
+    texts = [*b.facts, b.why_it_matters or "", b.platform, b.goal, b.format]
     texts += [f"{p.title} {p.description or ''}" for p in b.pieces]
+    # Las cifras del perfil (el 30 de "30X", "Agenda 3 visitas") no son inventadas.
+    if b.brand is not None:
+        texts += brand_texts(b.brand)
     parts = BriefDraftParts(
         angle=draft.angle,
         hook=draft.hook,
@@ -184,6 +226,7 @@ def _cited_evidence(checked: CheckedBrief, by_url: dict[str, Evidence]) -> list[
 
 def _to_brief(request: BriefRequest, prepared: _Prepared, checked: CheckedBrief) -> EditorialBrief:
     o = prepared.served.opportunity
+    brand = prepared.brief.brand
     points = [
         BriefPoint.model_validate({"text": p.text, "evidence_urls": p.cited_urls})
         for p in checked.key_points
@@ -204,6 +247,10 @@ def _to_brief(request: BriefRequest, prepared: _Prepared, checked: CheckedBrief)
         evidence=_cited_evidence(checked, prepared.evidence_by_url),
         limitations=checked.limitations,
         model=get_settings().llm_model,
+        tone=list(brand.tone) if brand else [],
+        call_to_action=(brand.call_to_action or None) if brand else None,
+        avoid=(brand.never_say or None) if brand else None,
+        profile_version=brand.version if brand else None,
     )
 
 
@@ -214,11 +261,13 @@ async def generate_brief(
     briefer: Briefer | None,
     meter: UsageMeter,
     now: datetime,
+    run_id: int | None = None,
 ) -> EditorialBrief:
-    """`BriefError` con un mensaje para el usuario si no hay brief que dar."""
+    """`BriefError` con un mensaje para el usuario si no hay brief que dar. Con `run_id`, la
+    oportunidad sale de esa ejecución y no de la servida (un tema congelado en la semana)."""
     if briefer is None:
         raise BriefUnavailable("Los briefs no están disponibles: falta configurar el LLM")
-    prepared = await _prepare(session, request, now)
+    prepared = await _prepare(session, request, now, run_id)
     key, draft, fresh = await _draft(session, prepared, briefer=briefer, meter=meter)
     checked = _check(prepared, draft)
     if checked is None:
@@ -241,11 +290,14 @@ async def generate_metered_brief(
     *,
     briefer: Briefer | None,
     now: datetime,
+    run_id: int | None = None,
 ) -> EditorialBrief:
     """`generate_brief` con su consumo del LLM registrado en `usage_events`, falle o no."""
     meter = UsageMeter()
     try:
-        return await generate_brief(session, request, briefer=briefer, meter=meter, now=now)
+        return await generate_brief(
+            session, request, briefer=briefer, meter=meter, now=now, run_id=run_id
+        )
     finally:
         # El LLM cobra aunque el brief no supere la comprobación.
         if meter.counts:

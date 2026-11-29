@@ -47,8 +47,8 @@ const TILE_VALUE_CLASS =
       <div :class="TILE_CLASS">
         <span :class="TILE_VALUE_CLASS">{{ formatFit(opportunity.audience_fit_score) }}</span>
         <span class="flex items-center gap-0.5 text-sm text-ink-soft">
-          encaje con 30X · evaluación editorial
-          <InfoTip label="el encaje con 30X" :text="HELP.tileFit" />
+          encaje con tu marca · evaluación editorial
+          <InfoTip label="el encaje con tu marca" :text="HELP.tileFit" />
         </span>
       </div>
       <div :class="TILE_CLASS">

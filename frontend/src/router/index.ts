@@ -2,8 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import { hasSession } from '@/composables/useAuth'
 import { BRIEF_PARAM } from '@/lib/briefView'
+import { isBareCreate } from '@/lib/otherTopics'
 import { AUTH_REQUIRED, supabase } from '@/lib/supabase'
-import DiscoverView from '@/views/DiscoverView.vue'
+import TopicsView from '@/views/TopicsView.vue'
 
 import { createAuthGuard } from './authGuard'
 import { RouteName } from './routeNames'
@@ -22,8 +23,21 @@ export const router = createRouter({
     return false
   },
   routes: [
-    // El Radar cabe en la ventana en escritorio: lo largo se desplaza dentro de su tarjeta.
-    { path: '/', name: RouteName.Discover, component: DiscoverView, meta: { fitsViewport: true } },
+    // El Radar es lo primero que se ve (28/11). Cabe en la ventana en escritorio: lo largo se
+    // desplaza dentro de su tarjeta.
+    {
+      path: '/',
+      name: RouteName.Topics,
+      component: TopicsView,
+      meta: { fitsViewport: true },
+    },
+    // Durante la entrega 3 el Radar vivió en `/temas`: sus enlaces siguen abriéndolo, con sus filtros.
+    { path: '/temas', redirect: (to) => ({ name: RouteName.Topics, query: to.query }) },
+    {
+      path: '/semana',
+      name: RouteName.Week,
+      component: () => import('@/views/WeekView.vue'),
+    },
     {
       path: '/explore',
       name: RouteName.Explore,
@@ -35,16 +49,32 @@ export const router = createRouter({
       component: () => import('@/views/DossierView.vue'),
     },
     {
+      path: '/calendario',
+      name: RouteName.Calendar,
+      component: () => import('@/views/CalendarView.vue'),
+    },
+    {
+      path: '/briefs',
+      name: RouteName.Briefs,
+      component: () => import('@/views/BriefsView.vue'),
+    },
+    {
       path: '/create',
       name: RouteName.Create,
       component: () => import('@/views/CreateView.vue'),
+      beforeEnter: (to) => (isBareCreate(to.query) ? { name: RouteName.Week } : true),
+    },
+    {
+      path: '/marca',
+      name: RouteName.Brand,
+      component: () => import('@/views/BrandView.vue'),
     },
     {
       path: '/login',
       name: RouteName.Login,
       component: () => import('@/views/LoginView.vue'),
     },
-    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Discover } },
+    { path: '/:pathMatch(.*)*', redirect: { name: RouteName.Topics } },
   ],
 })
 

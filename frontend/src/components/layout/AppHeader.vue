@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ChartLine, PenLine, Radar } from '@lucide/vue'
+import { useResizeObserver } from '@vueuse/core'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { USING_FIXTURES } from '@/api/opportunities'
-import { AGENT_ANCHOR } from '@/lib/agentTargets'
 import { HELP } from '@/lib/helpText'
+import { currentNavEntry, NAV_SHORTCUTS, NAV_VIEWS } from '@/lib/navigation'
+import { centeredScrollLeft, edgeFades } from '@/lib/navScroll'
 import { RouteName } from '@/router'
 
 import AuthControl from './AuthControl.vue'
@@ -14,38 +16,43 @@ import SearchButton from './SearchButton.vue'
 
 const route = useRoute()
 
-// Una vista de la nav puede abarcar varias rutas: Explorar incluye el expediente de cada tema.
-const views = [
-  {
-    name: RouteName.Discover,
-    label: 'Radar',
-    icon: Radar,
-    routes: [RouteName.Discover],
-    agentTarget: AGENT_ANCHOR.navRadar,
-    help: HELP.navRadar,
-  },
-  {
-    name: RouteName.Explore,
-    label: 'Explorar',
-    icon: ChartLine,
-    routes: [RouteName.Explore, RouteName.Dossier],
-    agentTarget: AGENT_ANCHOR.navExplore,
-    help: HELP.navExplore,
-  },
-  // Rad no actúa en Crear: no necesita ancla.
-  {
-    name: RouteName.Create,
-    label: 'Crear',
-    icon: PenLine,
-    routes: [RouteName.Create],
-    agentTarget: undefined,
-    help: HELP.navCreate,
-  },
-] as const
-
-function isCurrent(routes: readonly string[]): boolean {
-  return typeof route.name === 'string' && routes.includes(route.name)
+function isCurrent(name: string): boolean {
+  return currentNavEntry(route.name)?.name === name
 }
+
+// Propuesta B (28/11): en pantallas estrechas la nav se desliza en una fila, con la vista actual
+// centrada y un degradado en el borde que todavía esconde entradas. Desde 768 px cabe y no cambia.
+const FADE_WIDTH = '24px'
+const nav = useTemplateRef<HTMLElement>('nav')
+const fades = ref({ start: false, end: false })
+
+function updateFades() {
+  if (nav.value) fades.value = edgeFades(nav.value)
+}
+
+function centerCurrent() {
+  const bar = nav.value
+  const link = bar?.querySelector<HTMLElement>('[aria-current="page"]')
+  if (!bar || !link) return
+  bar.scrollLeft = centeredScrollLeft(bar, { left: link.offsetLeft, width: link.offsetWidth })
+  updateFades()
+}
+
+onMounted(centerCurrent)
+watch(
+  () => route.name,
+  () => void nextTick(centerCurrent),
+)
+useResizeObserver(nav, updateFades)
+
+const navMask = computed(() => {
+  const { start, end } = fades.value
+  if (!start && !end) return undefined
+  const edge = (faded: boolean) => (faded ? 'transparent' : '#000')
+  return {
+    maskImage: `linear-gradient(to right, ${edge(start)}, #000 ${FADE_WIDTH}, #000 calc(100% - ${FADE_WIDTH}), ${edge(end)})`,
+  }
+})
 </script>
 
 <template>
@@ -54,7 +61,7 @@ function isCurrent(routes: readonly string[]): boolean {
        estado de los datos solo cabe desde 1280px; por debajo se oculta. -->
   <header class="flex flex-wrap items-center gap-x-2 gap-y-3 md:flex-nowrap md:gap-x-6">
     <RouterLink
-      :to="{ name: RouteName.Discover }"
+      :to="{ name: RouteName.Topics }"
       class="order-1 flex h-11 shrink-0 items-center gap-2 rounded-[10px] font-display text-xl font-bold tracking-[-0.03em] whitespace-nowrap md:order-none"
     >
       <span class="size-3.5 rounded-[4px] bg-signal" aria-hidden="true" />
@@ -62,14 +69,17 @@ function isCurrent(routes: readonly string[]): boolean {
     </RouterLink>
 
     <nav
+      ref="nav"
       aria-label="Vistas"
-      class="order-4 flex w-full items-center gap-1 md:order-none md:w-auto md:shrink-0"
+      class="relative order-4 -my-0.5 flex w-full items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] md:order-none md:w-auto md:shrink-0 md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      :style="navMask"
+      @scroll.passive="updateFades"
     >
-      <HoverHint v-for="view in views" :key="view.name" :text="view.help">
+      <HoverHint v-for="view in NAV_VIEWS" :key="view.name" :text="view.help">
         <RouterLink
           :to="{ name: view.name }"
           :data-agent="view.agentTarget"
-          :aria-current="isCurrent(view.routes) ? 'page' : undefined"
+          :aria-current="isCurrent(view.name) ? 'page' : undefined"
           class="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground md:flex-none"
         >
           <component :is="view.icon" class="size-4 shrink-0" :stroke-width="2" aria-hidden="true" />
@@ -82,9 +92,30 @@ function isCurrent(routes: readonly string[]): boolean {
       <SearchButton />
     </div>
 
+    <!-- Atajos aparte de las cinco vistas (DESIGN.md §9). Solo el icono, con el nombre en el tooltip: con texto, la cabecera no cabe en 1440 px. -->
+    <div role="group" aria-label="Atajos" class="order-3 flex shrink-0 gap-2 md:order-none">
+      <HoverHint v-for="shortcut in NAV_SHORTCUTS" :key="shortcut.name" :text="shortcut.help">
+        <RouterLink
+          :to="{ name: shortcut.name }"
+          :data-agent="shortcut.agentTarget"
+          :aria-current="isCurrent(shortcut.name) ? 'page' : undefined"
+          :aria-label="shortcut.label"
+          class="flex size-11 items-center justify-center rounded-[10px] bg-card text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-secondary-hover aria-[current=page]:bg-foreground aria-[current=page]:text-background"
+        >
+          <component
+            :is="shortcut.icon"
+            class="size-4 shrink-0"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+          <span class="sr-only">{{ shortcut.label }}</span>
+        </RouterLink>
+      </HoverHint>
+    </div>
+
     <div class="hidden shrink-0 items-center gap-x-4 xl:flex">
       <HoverHint :text="HELP.lastCollection"><DataStatus /></HoverHint>
-      <HoverHint v-if="route.name === RouteName.Discover" :text="HELP.period">
+      <HoverHint v-if="route.name === RouteName.Topics" :text="HELP.period">
         <span class="text-[13px] font-medium whitespace-nowrap text-ink-soft">Últimos 7 días</span>
       </HoverHint>
     </div>

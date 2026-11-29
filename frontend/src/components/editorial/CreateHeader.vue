@@ -21,7 +21,7 @@ const statusLine = computed(() =>
       : `Oportunidad ${formatScore(opportunity.opportunity_score)} de ${SCORE_MAX}`,
     GROWTH_LABEL[opportunity.growth_status],
     `confianza ${CONFIDENCE_LABEL[opportunity.confidence]}`,
-    countLabel(opportunity.source_count, 'fuente independiente', 'fuentes independientes'),
+    countLabel(opportunity.source_count, 'fuente distinta', 'fuentes distintas'),
   ].join(' · '),
 )
 </script>
@@ -30,7 +30,7 @@ const statusLine = computed(() =>
   <!-- Artboard B1: cabecera compacta, para que la frase del brief quede a la vista sin bajar. -->
   <div class="flex flex-col gap-3.5 pt-3">
     <div class="flex flex-wrap gap-2">
-      <RouterLink :to="{ name: RouteName.Create }" :class="SECONDARY_ON_CANVAS_CLASS">
+      <RouterLink :to="{ name: RouteName.Week }" :class="SECONDARY_ON_CANVAS_CLASS">
         <ChevronLeft class="size-4 text-ink-soft" aria-hidden="true" />
         Otro tema
       </RouterLink>

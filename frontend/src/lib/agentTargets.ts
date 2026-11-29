@@ -98,7 +98,8 @@ function filterTarget(patch: RadarPatch, { query, hasAnchor }: PatchContext): Ag
   const counter = activeCounterOf(next)
   if (counter !== null && hasAnchor(COUNTER_ANCHOR[counter]))
     return control(COUNTER_ANCHOR[counter])
-  // Las etapas sin contador en la cabecera (En pico, Saturado, Sin tendencia clara) se pulsan en
+  // Las etapas sin contador en la cabecera (En su punto alto, Ya muy
+  // cubierto, Sin tendencia clara) se pulsan en
   // la leyenda del radar, que solo está en su pestaña.
   const stage = activeStageOf(next)
   if (stage !== null && hasAnchor(stageAnchor(stage))) return control(stageAnchor(stage))
@@ -169,13 +170,13 @@ export function navigationRoute(nav: Navigation): RouteLocationRaw {
   if (nav.screen === 'dossier' && nav.opportunity_id) {
     return { name: RouteName.Dossier, params: { id: nav.opportunity_id } }
   }
-  if (nav.screen === 'radar') return { name: RouteName.Discover }
+  if (nav.screen === 'radar') return { name: RouteName.Topics }
   const query = nav.search ? { [EXPLORE_TEXT_PARAM]: nav.search } : {}
   return { name: RouteName.Explore, query }
 }
 
 export function screenOf(routeName: RouteRecordNameGeneric | null | undefined): AgentScreen | null {
-  if (routeName === RouteName.Discover) return 'radar'
+  if (routeName === RouteName.Topics) return 'radar'
   if (routeName === RouteName.Explore) return 'explore'
   if (routeName === RouteName.Dossier) return 'dossier'
   return null

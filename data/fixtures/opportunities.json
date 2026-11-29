@@ -116,7 +116,8 @@
           "El monitoreo empezó el 16/10: la tendencia cubre pocos días.",
           "No sabemos cuántas empresas lo usan de verdad en LATAM."
         ],
-        "last_updated": "2026-10-17T09:00:00Z"
+        "last_updated": "2026-10-17T09:00:00Z",
+        "post_idea": "Lo que tu equipo espera que le digas sobre la IA"
       },
       {
         "id": "opp_002",
@@ -232,7 +233,8 @@
           "Solo una medición por pieza: el crecimiento es estimado.",
           "Sin presencia de negocio no se puede evaluar el hueco LATAM."
         ],
-        "last_updated": "2026-10-17T09:00:00Z"
+        "last_updated": "2026-10-17T09:00:00Z",
+        "post_idea": "La tarea que le daríamos hoy a un agente en tu empresa"
       },
       {
         "id": "opp_003",
@@ -348,7 +350,8 @@
           "La saturación se mide solo dentro de las fuentes monitoreadas.",
           "1 pieza es una republicación de la misma nota: no cuenta como fuente independiente ni para la saturación."
         ],
-        "last_updated": "2026-10-17T09:00:00Z"
+        "last_updated": "2026-10-17T09:00:00Z",
+        "post_idea": null
       },
       {
         "id": "opp_004",
@@ -463,7 +466,8 @@
         "limitations": [
           "No medimos rendimiento en Instagram ni TikTok, donde este tema es más visual."
         ],
-        "last_updated": "2026-10-17T09:00:00Z"
+        "last_updated": "2026-10-17T09:00:00Z",
+        "post_idea": null
       },
       {
         "id": "opp_005",
@@ -500,7 +504,8 @@
           "Una sola fuente: no hay validación cruzada.",
           "Sin aceleración demostrada."
         ],
-        "last_updated": "2026-10-17T09:00:00Z"
+        "last_updated": "2026-10-17T09:00:00Z",
+        "post_idea": null
       }
     ],
     "period": "7d",

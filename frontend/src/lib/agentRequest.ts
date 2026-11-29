@@ -100,7 +100,7 @@ const GENERAL_SUGGESTIONS = [
 const TOPIC_SUGGESTIONS = [
   'Explícame este tema',
   '¿Qué pieza funcionó mejor y por qué?',
-  '¿Cómo lo contamos para ejecutivos de LATAM?',
+  '¿Cómo se lo contamos a nuestro cliente?',
 ]
 const EXPLORE_SUGGESTIONS = [
   '¿Qué piezas rinden más frente a su canal?',

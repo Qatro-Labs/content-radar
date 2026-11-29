@@ -318,6 +318,20 @@ async def get_served(session: AsyncSession, opportunity_id: str) -> ServedOpport
     return None if r is None else _served(r)
 
 
+async def get_served_in_run(
+    session: AsyncSession, run_id: int, opportunity_id: str
+) -> ServedOpportunity | None:
+    """De una ejecución concreta: un tema congelado en la semana puede venir de una que ya no se
+    sirve."""
+    r = await session.scalar(
+        select(OpportunityRecord).where(
+            OpportunityRecord.run_id == run_id,
+            OpportunityRecord.opportunity_id == opportunity_id,
+        )
+    )
+    return None if r is None else _served(r)
+
+
 async def list_served(
     session: AsyncSession,
     *,

@@ -29,7 +29,7 @@ const ERROR_MESSAGE = 'No se pudieron cargar las oportunidades.'
 
 const CARD = 'flex min-w-0 flex-col rounded-card bg-card'
 const CARD_TITLE = 'font-display text-[22px] leading-tight font-semibold tracking-[-0.02em]'
-// La misma forma que la vista cargada (DiscoverView): la pestaña de la URL decide si se dibuja el
+// La misma forma que la vista cargada (TopicsView): la pestaña de la URL decide si se dibuja el
 // radar o la tabla, y en escritorio también cabe en la ventana, así que nada salta al cargar.
 const { query } = useRadarQuery()
 const fillsHeight = useMediaQuery('(min-width: 1024px)')

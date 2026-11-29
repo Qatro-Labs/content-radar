@@ -131,7 +131,7 @@ Grupos para el **LATAM Opportunity Gap** (decidido el 17/10: **target LATAM, det
 
 ## 6. Modelo de datos y contratos
 
-**Tablas:** `sources` (con `segment`), `content_items`, `metric_snapshots` (siempre tabla aparte), `topics`, `topic_content`, `embeddings`, `opportunities` (+ historial de scores), `opportunity_evidence`, `audience_profiles`, `editorial_briefs`, `editorial_feedback`, `pipeline_runs`, `usage_events` (consumo y coste por llamada externa, §4), `jev_judgments` (respuestas de Jev con probabilidades, confianza y versión, §7).
+**Tablas:** `sources` (con `segment`), `content_items`, `metric_snapshots` (siempre tabla aparte), `topics`, `topic_content`, `embeddings`, `opportunities` (+ historial de scores), `opportunity_evidence`, `audience_profiles`, `editorial_briefs`, `editorial_feedback`, `pipeline_runs`, `usage_events` (consumo y coste por llamada externa, §4), `jev_judgments` (respuestas de Jev con probabilidades, confianza y versión, §7), `workspaces`, `workspace_members` (rol `owner` | `member`), `radar_profiles` (perfil de marca versionado, una fila por versión).
 
 *Implementado (hackathon):* `opportunities` guarda una fila por oportunidad y por ejecución de `analyze`, con `payload`, `evidence` y `timeline` en JSONB ya validados contra el contrato. La API y el MCP leen la última ejecución correcta. `topics`, `topic_content`, `embeddings` y `opportunity_evidence` quedan para después: los embeddings se recalculan en cada ejecución (segundos en CPU).
 
@@ -186,8 +186,11 @@ GET  /topics · GET /signals · GET /sources/status
 POST /editorial/brief            {opportunity_id, platform, goal, format}
 POST /editorial/feedback
 POST /agent                      {question, history?, focus_ids?, view?} → SSE (step · action · answer · error · done; Rad, el agente del Radar)
+GET  /workspace · GET /profile · PUT /profile   {profile, expected_version}  (solo miembros; 409 si cambió la versión)
 GET  /health
 ```
+
+**Brief (`EditorialBrief`):** se escribe con el perfil de marca vigente del workspace, que llega al LLM como dato delimitado. `tone`, `call_to_action` y `avoid` los copia Python del perfil (vacíos sin perfil) y `profile_version` dice con qué versión se escribió: con otra versión, la misma petición da un brief nuevo.
 
 **Herramientas MCP (solo lectura):** `get_trending_opportunities`, `analyze_opportunity`, `search_content_signals`, `compare_audience_fit`, `get_operating_cost`. P1 (subido desde P2 el 17/10): `generate_editorial_brief`, que comparte service con `POST /editorial/brief`. El MCP es la interfaz para que un usuario escriba una pregunta y decida qué publicar. Las respuestas son estructuradas y siempre incluyen evidencia (URLs). Nunca exponer SQL arbitrario ni el sistema de archivos.
 

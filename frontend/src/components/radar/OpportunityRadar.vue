@@ -178,7 +178,7 @@ const leaveBubble = () => emit('hover', null)
       >
         <span>0</span>
         <HoverHint :text="HELP.axisFit">
-          <span class="cursor-help">Encaje con 30X →</span>
+          <span class="cursor-help">Encaje con tu marca →</span>
         </HoverHint>
         <span>100</span>
       </div>
@@ -201,10 +201,10 @@ const leaveBubble = () => emit('hover', null)
           >
         </HoverHint>
         <HoverHint :text="HELP.quadrantGrowthOnly">
-          <span :class="[QUADRANT_NOTE, 'top-3 left-4']">Crece, pero no es para 30X</span>
+          <span :class="[QUADRANT_NOTE, 'top-3 left-4']">Crece, pero no es para tu marca</span>
         </HoverHint>
         <HoverHint :text="HELP.quadrantFitOnly">
-          <span :class="[QUADRANT_NOTE, 'right-4 bottom-3']">Es para 30X, pero no crece</span>
+          <span :class="[QUADRANT_NOTE, 'right-4 bottom-3']">Es para tu marca, pero no crece</span>
         </HoverHint>
         <HoverHint :text="HELP.quadrantWeak">
           <span :class="[QUADRANT_NOTE, 'bottom-3 left-4']">Poca señal</span>

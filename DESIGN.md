@@ -71,17 +71,17 @@ Una sola familia de grises fríos (sin mezclar con grises cálidos). Nunca negro
 
 | Etapa      | Relleno (burbuja) | Trazo (ping, latido) | Fondo del chip | Texto del chip |
 | ---------- | ----------------- | -------------------- | -------------- | -------------- |
-| Emergente  | #3D7BFF           | #3D7BFF              | #E8F0FF        | #1D4FC4        |
-| Acelerando | #B5E61D           | #6E8F00              | #EEF9CC        | #3C5A00        |
-| En pico    | #FF9A3C           | #E07A14              | #FFF0E0        | #9A4A00        |
-| Saturado   | #F0565C           | #F0565C              | #FDE8E9        | #B0262C        |
+| Empieza a crecer | #3D7BFF           | #3D7BFF              | #E8F0FF        | #1D4FC4        |
+| Crece rápido | #B5E61D           | #6E8F00              | #EEF9CC        | #3C5A00        |
+| En su punto alto | #FF9A3C           | #E07A14              | #FFF0E0        | #9A4A00        |
+| Ya muy cubierto | #F0565C           | #F0565C              | #FDE8E9        | #B0262C        |
 | Sin etapa  | hueco (blanco)    | #8A919C discontinuo  | #F0F1F3        | #50565F        |
 
 **Otros roles**
 
 - **Aviso** (#FFF4E5, texto #8A4B00) — avisos y chip "Datos de ejemplo": #FFF0DC / #8A4B00.
-- **Negativo** (#B0262C) — aceleración negativa, "Descartar" (fondo #FDE8E9).
-- **Neutro de acción** (#F0F1F3, texto #22262C) — "Buscar ángulo" y "Esperar caso".
+- **Negativo** (#B0262C) — aceleración negativa, "Ya está muy contado" (fondo #FDE8E9).
+- **Neutro de acción** (#F0F1F3, texto #22262C) — "Darle tu enfoque" y "Guardar para después".
 - **Saturación** (#FF9A3C) — barra de saturación (es una alerta suave, no un logro).
 - **Audiencia** — Tech #121418 · Negocio #8A919C · En español = Lima señal.
 
@@ -130,8 +130,8 @@ Base: **shadcn-vue** (sobre Reka UI), restyled con los tokens de §11. Iconos: `
   una baldosa #F2F3F5. Abre una paleta de comandos (temas, piezas y fuentes).
 - **Chip de etapa:** píldora, fondo y texto según §2, punto de 8px con el relleno (o trazo discontinuo en "Sin
   etapa"). Siempre con texto, nunca solo color.
-- **Chip de recomendación:** radio 8–10px, peso 600. "Publicar ya" en Lima señal; "Buscar ángulo" y "Esperar caso" en
-  neutro; "Descartar" en negativo.
+- **Chip de recomendación:** radio 8–10px, peso 600. "Publicar ya" en Lima señal; "Darle tu enfoque" y "Guardar para después" en
+  neutro; "Ya está muy contado" en negativo.
 - **Badge de outlier:** "6,1×" en Lima señal con texto Tinta (Explorar, lista de evidencias; outliers primero).
 - **Badge de evidencia:** "Observado" · "Estimado" · "Preliminar" en neutro, siempre visible junto al dato.
 - **Anillo de score:** 112px, trazo 9px, Tinta sobre Pista, número Bricolage 38px en el centro y "de 100" debajo.
@@ -140,9 +140,9 @@ Base: **shadcn-vue** (sobre Reka UI), restyled con los tokens de §11. Iconos: `
 - **Barra apilada "Para quién importa":** alto 12px, radio completo, 3px entre segmentos; debajo, tres cifras
   grandes con su leyenda y una frase de lectura.
 - **"Qué no sabemos":** retirado de toda la UI el 18/10 (Radar, Explorar, expediente, brief y Rad). Un dato
-  ausente se sigue diciendo donde está ("no disponible"), p. ej. el hueco en LATAM en la cabecera del expediente.
+  ausente se sigue diciendo donde está ("no disponible"), p. ej. la cobertura en Latinoamérica en la cabecera del expediente.
 - **Contador-filtro:** baldosa blanca radio 16px, cifra Bricolage 32px y debajo la etiqueta con su muestra de color
-  ("Todos", "Publicar ya", "Acelerando", "Emergentes"). El grupo es de selección **única** (`role="radiogroup"`,
+  ("Todos", "Publicar ya", "Crece rápido", "Empiezan a crecer"). El grupo es de selección **única** (`role="radiogroup"`,
   «Filtrar por»; cada baldosa `role="radio"` con `aria-checked`) y escribe el mismo estado de la URL que el resto de
   filtros. La primera baldosa, **«Todos»**, cuenta todos los temas de la ejecución y su muestra es un círculo hueco
   (anillo interior de 1,5px en Apagado); está marcada cuando no hay filtros ni resaltados, y pulsarla quita filtros y
@@ -184,11 +184,11 @@ El agente se llama **Rad** y vive en Radar, Explorar y el expediente. En Crear n
 aparece para firmar el brief y mientras lo redacta (§7, «Crear: Rad redactando»). Sus pantallas y su movimiento se
 decidieron en los artboards E y «Rad» del canvas (plan `fe-radar-agent`).
 
-- **Filtros:** los contadores-filtro de la cabecera sustituyen a la fila de filtros de D. «Acelerando» y
-  «Emergentes» escriben `lifecycle`; «Publicar ya» escribe `recommendation=publish_now`; «Todos» los quita. La leyenda de etapas pasa
+- **Filtros:** los contadores-filtro de la cabecera sustituyen a la fila de filtros de D. «Crece rápido» y
+  «Empiezan a crecer» escriben `lifecycle`; «Publicar ya» escribe `recommendation=publish_now`; «Todos» los quita. La leyenda de etapas pasa
   a la cabecera de la tarjeta del radar y también filtra (18/10): cada chip es un botón (`aria-pressed`) que escribe
   `lifecycle` con la misma selección única que los contadores, activo con el anillo de Tinta de 2px. Es la vía para
-  las etapas sin contador (En pico, Saturado, Sin tendencia clara). "Hueco en LATAM" sale de la vista mientras
+  las etapas sin contador (En su punto alto, Ya muy cubierto, Sin tendencia clara). "Poca cobertura en Latinoamérica" sale de la vista mientras
   `latam_gap` venga `null` en casi todos los temas; el agente puede seguir aplicándolo (`RadarPatch.gap`). Con algún
   filtro activo, el H1 dice "3 de 38 temas" y la baldosa «Todos» se desmarca: pulsarla restablece la vista (también
   la usa Rad: lleva el ancla `reset`). Si la vista es justo la que dejó Rad, junto a las baldosas va la frase
@@ -234,7 +234,7 @@ decidieron en los artboards E y «Rad» del canvas (plan `fe-radar-agent`).
   - una conversación: los turnos anteriores quedan plegados encima del actual y "Nueva conversación" los borra.
 - **Respuesta plegada** (A, 18/10): la barra abierta tapaba lo que Rad acababa de señalar. Al terminar bien una
   respuesta, la transcripción se pliega en una fila encima del campo (#F6F7F8, radio 14px, 10px 12px): punto Lima de
-  9px con el trazo de Acelerando, «Rad respondió» (600), la pregunta en Apagado cortada a una línea y «· 3 temas
+  9px con el trazo de «Crece rápido», «Rad respondió» (600), la pregunta en Apagado cortada a una línea y «· 3 temas
   citados» si cita alguno. A la derecha, «Ver respuesta» ⌃ (blanco, radio 10px, alto 36px), que la abre y pasa a
   «Ocultar respuesta» ⌄. Mientras Rad trabaja la transcripción va abierta; tras un error o «Detener» no se pliega.
   Elegir un tema citado también la pliega. Al plegar, la barra se encoge sin animación y la fila entra con fundido y
@@ -246,7 +246,7 @@ decidieron en los artboards E y «Rad» del canvas (plan `fe-radar-agent`).
   y su fila se resaltan como con el hover, sin tocar la URL ni la selección. Termina al salir del chip, con Escape o al
   pulsarlo.
 - **Presencia del agente:** un punto Lima de 16px con anillo de Tinta de 2px y la sombra flotante, más un rótulo en
-  píldora Tinta (radio 10px, texto blanco 13px/600) con el paso en curso ("Pulsando «Hueco en LATAM»"). Al actuar
+  píldora Tinta (radio 10px, texto blanco 13px/600) con el paso en curso ("Pulsando «Poca cobertura en Latinoamérica»"). Al actuar
   sobre una sección o un control, la rodea un **anillo de foco** de 2px en Tinta, separado 5–6px y con el radio del
   objetivo más 6px. Sobre una burbuja no hay anillo de foco: basta la selección. Al pulsar algo deja una onda de
   Tinta. Para cambiar de pantalla, la presencia pulsa el control que lleva allí ("Ver expediente →" de la vista
@@ -315,8 +315,9 @@ decidieron en los artboards E y «Rad» del canvas (plan `fe-radar-agent`).
 
 ## 6. Responsive
 
-- **< 768px:** todo a una columna (el panel de detalle baja bajo el radar; la fila bento se apila). La navegación y
-  los controles hacen wrap; la marca y el periodo quedan arriba. La barra de pregunta ocupa todo el ancho con el
+- **< 768px:** todo a una columna (el panel de detalle baja bajo el radar; la fila bento se apila). La navegación va
+  sola en una fila que se desliza con el dedo (28/11, propuesta B): la vista actual se centra y un degradado de 24px
+  en el borde avisa de que quedan entradas. Los controles hacen wrap; la marca y el periodo quedan arriba. La barra de pregunta ocupa todo el ancho con el
   gutter de 16px, y las preguntas sugeridas hacen wrap.
 - La página nunca hace scroll horizontal. El ranking sí puede, **dentro de su tarjeta** (`overflow-x: auto`, ancho
   mínimo 780px), como cualquier tabla ancha.
@@ -445,10 +446,21 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 - UI en español; código en inglés. Frase corta y concreta, sin clichés ("potencia", "revoluciona", "sin fricción").
 - Formato: decimales con coma ("6,1×"), espacio antes de % ("+80 %"), flechas ↑ ↓ → para la aceleración, fechas
   "17/10, 02:50 UTC".
-- **Etiquetas fijas:** Emergente · Acelerando · En pico · Saturado · Sin etapa | Publicar ya · Buscar ángulo ·
-  Esperar caso · Descartar | Observado · Estimado · Preliminar | confianza alta · media · baja | Datos · Vista (pasos
+- **Etiquetas fijas:** Empieza a crecer · Crece rápido · En su punto alto · Ya muy cubierto · Sin tendencia clara | Publicar ya ·
+  Darle tu enfoque · Guardar para después · Ya está muy contado | Observado · Estimado · Preliminar | confianza alta · media · baja | Datos · Vista (pasos
   del agente).
-- **Texto del agente:** cada paso dice qué hace con un verbo ("Pulsando «Hueco en LATAM»", "Mostrando la
+- **Para cualquier negocio** (28/11): las recomendaciones dicen qué hacer («Darle tu enfoque» y «Guardar para después»
+  sustituyen a «Buscar ángulo» y «Esperar un caso real»), y la UI habla de «tu marca» y «tu audiencia», nunca de 30X. Los textos
+  que escribe el servidor se neutralizan al leerlos (`lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
+- **Lectura sencilla y una sola puerta** (28/11, propuestas B3 y D1): cada tema abre con una frase que dice qué hacer
+  («Publícalo esta semana, aunque es pronto para saber si durará»), luego el tema y una línea con lo medido (ritmo,
+  fuentes, piezas que rinden 3× o más, cobertura en Latinoamérica). Las compone el frontend (`lib/plainReading.ts`)
+  solo con campos que calcula Python, siguiendo la misma regla que eligió la recomendación. Debajo, la «Idea de post · sugerida por IA» (`post_idea`, del LLM), en una caja lima que no
+  aparece si no hay idea. Va en la semana, en el panel del Radar y en la cabecera del expediente; «Por qué importa»
+  completo queda en el expediente. Esta semana es la única puerta para escribir: el «+» desaparece, cada tarjeta lleva
+  «Preparar brief» y debajo «¿Prefieres escribir de otro tema?» busca entre el resto. El brief se prepara en un panel
+  lateral (`?brief_topic=`) sin salir de la semana; `/create` solo abre briefs guardados o enlaces a un tema.
+- **Texto del agente:** cada paso dice qué hace con un verbo ("Pulsando «Poca cobertura en Latinoamérica»", "Mostrando la
   evidencia de…"). La respuesta nombra el tema primero, da las cifras con su formato (↑ +80 %, "Alto · 82") y cita las
   oportunidades en las que se apoya. Si un dato falta, dice "no disponible".
   Una ejecución grabada o guionizada lleva el chip "Ejecución de ejemplo", igual que los datos de ejemplo.
@@ -460,6 +472,19 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
   segmento `latam_es` se rotula "En español". Visible siempre: desde cuándo se monitorea ("Datos desde el 17/10,
   02:50 UTC").
 - Cualquier dato de ejemplo lleva el chip "Datos de ejemplo".
+- **Esta semana y Calendario** (propuesta C elegida el 28/11, [lienzo](https://claude.ai/artifact/SPhz4VdbFSCZZ7mrNxvPDA#artboard-SemanaEstadosC)):
+  - Navegación con las 5 entradas (Radar · Esta semana · Calendario · Briefs · Tu marca) y, aparte a la
+    derecha, dos atajos: «Lo que funciona» (la antigua Explorar; Rad lo resalta cuando lleva allí) y «Crear brief».
+  - **El Radar es lo primero que se ve** (28/11, propuesta A): vive en `/` y es la primera entrada; el logo lleva a
+    él y el login vuelve a él. «Esta semana» pasa a `/semana`, y los enlaces a `/temas` abren el Radar con sus filtros.
+  - Todo lo que le pasa a un día se ve en su hueco de la franja: «Preparando brief · suele tardar 10–20 s» con una
+    barra que solo se mueve mientras dura (quieta con movimiento reducido); el error del brief en el hueco, con
+    «Reintentar» y «Quitar del día»; ✕ para quitar y «Deshacer» en el mismo hueco, sin diálogo.
+  - Sin sesión, la franja se cambia por «Inicia sesión como miembro del equipo para planear» con su botón; las
+    tarjetas siguen con su evidencia y sin «+ Calendario».
+  - Con menos temas que días, la línea bajo el título lo dice sin inventar la causa («Esta semana proponemos 2
+    temas; el tercer día puedes elegirlo del Radar») y los huecos que no se pueden llenar dicen «Sin tema propuesto esta
+    semana» con un enlace al Radar. Con 0 temas, el título dice «Esta semana ningún tema pasa el filtro».
 - **El coste de operación no aparece en la interfaz** (como mucho, un enlace discreto). Se consulta bajo demanda
   por `GET /costs` y la tool MCP `get_operating_cost` (PR #12).
 
@@ -535,8 +560,8 @@ no el acento de marca; el acento de marca es `--signal`.
   --secondary-hover: #e8eaed; /* Hover del botón secundario */
   --primary-hover: #2a2e35; /* Hover del botón primario */
   --ink-read: #22262c; /* Tinta de lectura */
-  --neutral-action: #f0f1f3; /* "Buscar ángulo" y "Esperar caso" */
-  --negative-bg: #fde8e9; /* "Descartar" */
+  --neutral-action: #f0f1f3; /* "Darle tu enfoque" y "Guardar para después" */
+  --negative-bg: #fde8e9; /* "Ya está muy contado" */
   --audience-business: #8a919c; /* Segmento Negocio de "Para quién importa" */
   --saturation: #ff9a3c; /* Barra de saturación */
   --window-previous: #c9ced6; /* Ventana anterior del timeline y de las mini barras */

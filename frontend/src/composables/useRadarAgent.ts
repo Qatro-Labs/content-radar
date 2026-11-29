@@ -158,7 +158,7 @@ export const useRadarAgent = createSharedComposable(() => {
     const changes = patchToQuery(patch)
     const next = { ...(isOnRadar ? radar.query.value : parseRadarQuery({})), ...changes }
     if (isOnRadar) await radar.update(changes)
-    else await navigateAsAgent({ name: RouteName.Discover, query: serializeRadarQuery(next) })
+    else await navigateAsAgent({ name: RouteName.Topics, query: serializeRadarQuery(next) })
     agentRadarParams.value = radarParams(next)
   }
 
@@ -276,7 +276,7 @@ export const useRadarAgent = createSharedComposable(() => {
 
   async function selectCited(id: string) {
     if (screen.value === 'radar') return radar.update({ selected: id })
-    await router.push({ name: RouteName.Discover, query: { selected: id } })
+    await router.push({ name: RouteName.Topics, query: { selected: id } })
   }
 
   function copyViewLink() {
