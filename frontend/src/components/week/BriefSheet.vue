@@ -8,7 +8,9 @@ import { useOpportunity, useOpportunityEvidence } from '@/api/opportunities'
 import BriefComposer from '@/components/editorial/BriefComposer.vue'
 import BriefErrorCard from '@/components/editorial/BriefErrorCard.vue'
 import BriefGenerating from '@/components/editorial/BriefGenerating.vue'
-import BriefResult from '@/components/editorial/BriefResult.vue'
+import BriefActions from '@/components/editorial/BriefActions.vue'
+import BriefResultBody from '@/components/editorial/BriefResultBody.vue'
+import BriefSummary from '@/components/editorial/BriefSummary.vue'
 import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
@@ -120,72 +122,97 @@ function onOpenChange(open: boolean) {
 <template>
   <Sheet :open @update:open="onOpenChange">
     <!-- Sin tema cargado aún no hay descripción; con tema, Reka enlaza SheetDescription. -->
-    <SheetContent v-bind="opportunity ? {} : { 'aria-describedby': undefined }">
-      <template v-if="opportunity">
-        <div class="flex flex-col gap-3 pr-8">
-          <SheetTitle
-            class="font-display text-[26px] leading-[1.1] font-semibold tracking-[-0.03em]"
-          >
-            {{ opportunity.topic }}
-          </SheetTitle>
-          <RecommendationChip
-            :recommendation="opportunity.recommendation"
-            size="sm"
-            class="self-start"
-          />
-          <SheetDescription class="text-[15px] text-ink-read">
-            {{ actionSentence(opportunity) }}
-          </SheetDescription>
-        </div>
-
-        <BriefGenerating
-          v-if="showsGenerating"
-          :pieces="featured"
-          :piece-count="evidence.data?.length ?? null"
-          :options
-          :done="brief.isSuccess.value"
-          @finished="showsGenerating = false"
-        />
-        <template v-else-if="showsResult && brief.data.value">
-          <p v-if="savedNote" class="flex items-center gap-1.5 text-[13.5px] text-muted-foreground">
-            <Check class="size-3.5" :stroke-width="2.5" aria-hidden="true" />
-            {{ savedNote }}
-            <RouterLink
-              v-if="savedId !== null"
-              :to="{ name: RouteName.Create, query: { [SAVED_BRIEF_PARAM]: String(savedId) } }"
-              class="font-semibold text-foreground"
+    <!-- Propuesta B (29/11): solo el contenido se desplaza; las acciones del brief van en una
+         barra fija al pie, sin tapar el texto ni partirse en dos filas. -->
+    <SheetContent
+      v-bind="opportunity ? {} : { 'aria-describedby': undefined }"
+      class="gap-0 overflow-hidden p-0 sm:p-0"
+    >
+      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6 sm:p-8">
+        <template v-if="opportunity">
+          <div class="flex flex-col gap-3 pr-8">
+            <SheetTitle
+              class="font-display text-[26px] leading-[1.1] font-semibold tracking-[-0.03em]"
             >
-              Abrir en Briefs
-            </RouterLink>
-          </p>
-          <BriefResult :brief="brief.data.value" :link="studioLink" @edit="editing = true" />
-        </template>
-        <template v-else>
-          <BriefErrorCard
-            v-if="showsError && brief.error.value"
-            :error="brief.error.value"
-            @retry="generate"
-          />
-          <BriefComposer
-            v-model:options="options"
-            :opportunity
-            :evidence
-            :pending="brief.isPending.value"
-            @generate="generate"
-          />
-        </template>
-      </template>
+              {{ opportunity.topic }}
+            </SheetTitle>
+            <RecommendationChip
+              :recommendation="opportunity.recommendation"
+              size="sm"
+              class="self-start"
+            />
+            <SheetDescription class="text-[15px] text-ink-read">
+              {{ actionSentence(opportunity) }}
+            </SheetDescription>
+          </div>
 
-      <template v-else>
-        <SheetTitle class="sr-only">Preparar brief</SheetTitle>
-        <p v-if="opportunityQuery.isError.value" role="alert" class="text-[15px] text-ink-soft">
-          No se pudo cargar el tema.
-        </p>
-        <div v-else class="flex flex-col gap-3" aria-busy="true">
-          <SkeletonBone class="h-8 w-3/4 rounded-lg" />
-          <SkeletonBone class="h-[320px] rounded-card" />
-        </div>
-      </template>
+          <BriefGenerating
+            v-if="showsGenerating"
+            :pieces="featured"
+            :piece-count="evidence.data?.length ?? null"
+            :options
+            :done="brief.isSuccess.value"
+            @finished="showsGenerating = false"
+          />
+          <template v-else-if="showsResult && brief.data.value">
+            <p
+              v-if="savedNote"
+              class="flex items-center gap-1.5 text-[13.5px] text-muted-foreground"
+            >
+              <Check class="size-3.5" :stroke-width="2.5" aria-hidden="true" />
+              {{ savedNote }}
+              <RouterLink
+                v-if="savedId !== null"
+                :to="{ name: RouteName.Create, query: { [SAVED_BRIEF_PARAM]: String(savedId) } }"
+                class="font-semibold text-foreground"
+              >
+                Abrir en Briefs
+              </RouterLink>
+            </p>
+            <section aria-label="Brief generado" class="flex flex-col gap-5">
+              <BriefSummary :brief="brief.data.value" />
+              <BriefResultBody :brief="brief.data.value" class="p-0!" />
+            </section>
+          </template>
+          <template v-else>
+            <BriefErrorCard
+              v-if="showsError && brief.error.value"
+              :error="brief.error.value"
+              @retry="generate"
+            />
+            <BriefComposer
+              v-model:options="options"
+              :opportunity
+              :evidence
+              :pending="brief.isPending.value"
+              @generate="generate"
+            />
+          </template>
+        </template>
+
+        <template v-else>
+          <SheetTitle class="sr-only">Preparar brief</SheetTitle>
+          <p v-if="opportunityQuery.isError.value" role="alert" class="text-[15px] text-ink-soft">
+            No se pudo cargar el tema.
+          </p>
+          <div v-else class="flex flex-col gap-3" aria-busy="true">
+            <SkeletonBone class="h-8 w-3/4 rounded-lg" />
+            <SkeletonBone class="h-[320px] rounded-card" />
+          </div>
+        </template>
+      </div>
+
+      <div
+        v-if="opportunity && showsResult && brief.data.value"
+        class="border-t border-border bg-popover px-6 py-4"
+      >
+        <BriefActions
+          :brief="brief.data.value"
+          :link="studioLink"
+          class="w-full"
+          @edit="editing = true"
+        />
+      </div>
     </SheetContent>
   </Sheet>
 </template>

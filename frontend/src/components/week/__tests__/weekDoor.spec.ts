@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/vue'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 
@@ -23,12 +23,15 @@ const CYBER: Opportunity = {
 const WEEK: Opportunity = { ...base, id: 'opp_week', topic: 'Preparación de empleados' }
 
 const push = vi.fn()
+const briefData = ref<components['schemas']['EditorialBrief'] | undefined>(undefined)
+const briefVariables = ref<Record<string, unknown> | undefined>(undefined)
+const briefSuccess = ref(false)
 const routeQuery: Record<string, string> = {}
 const mutate = vi.fn()
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  useRouter: () => ({ push, replace: push }),
+  useRouter: () => ({ push, replace: push, resolve: () => ({ href: '/create' }) }),
   useRoute: () => ({ query: routeQuery }),
 }))
 
@@ -54,11 +57,11 @@ vi.mock('@/api/opportunities', () => ({
 vi.mock('@/api/editorial', () => ({
   useBrief: () => ({
     mutate,
-    data: ref(undefined),
+    data: briefData,
     error: ref(null),
-    variables: ref(undefined),
+    variables: briefVariables,
     isPending: ref(false),
-    isSuccess: ref(false),
+    isSuccess: briefSuccess,
     isError: ref(false),
   }),
 }))
@@ -66,6 +69,9 @@ vi.mock('@/api/editorial', () => ({
 const global = { stubs: { RouterLink: { template: '<a><slot /></a>' } } }
 
 beforeEach(() => {
+  briefData.value = undefined
+  briefVariables.value = undefined
+  briefSuccess.value = false
   for (const key of Object.keys(routeQuery)) delete routeQuery[key]
   push.mockReset()
   mutate.mockReset()
@@ -140,6 +146,36 @@ describe('BriefSheet', () => {
     expect(document.getElementById(descriptionId!)?.textContent).toContain(
       'Guárdalo para después: todavía no hay un caso real',
     )
+  })
+
+  it('keeps the brief actions in a bar at the foot of the panel, not over the brief', async () => {
+    briefData.value = {
+      opportunity_id: 'opp_cyber',
+      topic: CYBER.topic,
+      platform: 'linkedin',
+      goal: 'educate',
+      format: 'post',
+      recommendation: 'wait_for_case',
+      angle: 'Ángulo de prueba',
+      hook: 'Gancho de prueba',
+      structure: ['Paso'],
+      key_points: [],
+      why_it_fits: null,
+      evidence: [],
+      limitations: [],
+      model: 'claude-haiku-5-5',
+    } as components['schemas']['EditorialBrief']
+    briefVariables.value = { opportunity_id: 'opp_cyber', ...DEFAULT_BRIEF_OPTIONS }
+    briefSuccess.value = true
+    render(BriefSheet, { props: { opportunityId: 'opp_cyber' }, global })
+
+    const bar = await screen.findByRole('group', { name: 'Acciones del brief' })
+    for (const name of [/Cambiar enfoque/, /Copiar enlace/, /Copiar brief/]) {
+      expect(within(bar).getByRole('button', { name })).toBeTruthy()
+    }
+    expect(screen.getAllByRole('button', { name: /Copiar brief/ })).toHaveLength(1)
+    expect(within(bar).queryByText('Brief listo')).toBeNull()
+    expect(screen.getByText('Brief listo')).toBeTruthy()
   })
 
   it('asks to close when the close button is pressed', async () => {
