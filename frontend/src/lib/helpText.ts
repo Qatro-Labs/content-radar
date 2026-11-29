@@ -9,9 +9,10 @@ export const RECOMMENDATION_HELP: Record<Schemas['Recommendation'], string> = {
   publish_now:
     'Le sirve a tu audiencia y conviene publicarlo esta semana. Si el crecimiento aún no está demostrado, lo dice su motivo.',
   find_angle:
-    'Interesa, pero hace falta un enfoque propio antes de publicar: ya hay cobertura o el encaje es medio.',
-  wait_for_case: 'Aún no hay un caso real o datos suficientes: mejor esperar.',
-  discard: 'El tema ya está muy cubierto: publicarlo ya no aporta.',
+    'Interesa, pero ya hay quien lo cuenta o encaja a medias. Publícalo con un ejemplo o una opinión de tu negocio.',
+  wait_for_case:
+    'Todavía no hay un caso real ni datos suficientes. Guárdalo y revísalo la próxima semana.',
+  discard: 'Ya se ha contado mucho: mejor elige otro tema.',
 }
 
 export const GROWTH_HELP: Record<Schemas['GrowthStatus'], string> = {
@@ -61,7 +62,7 @@ export const HELP = {
   colRank: 'Posición del tema en el ranking de oportunidad.',
   colTopic: 'Nombre del tema. El punto de color es su etapa: pasa el cursor para ver cuál.',
   colRecommendation:
-    'Qué conviene hacer con el tema: publicar ya, buscar un ángulo propio, esperar un caso o descartarlo. Pasa el cursor por el chip para ver el motivo.',
+    'Qué conviene hacer con el tema: publicar ya, darle tu enfoque, guardarlo para después o dejarlo porque ya está muy contado. Pasa el cursor por el chip para ver el motivo.',
   colBars:
     'Piezas nuevas cada 24 h durante 6 días: en gris los 3 días anteriores, en negro los últimos 3.',
   colAcceleration:

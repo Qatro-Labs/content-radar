@@ -80,8 +80,8 @@ Una sola familia de grises fríos (sin mezclar con grises cálidos). Nunca negro
 **Otros roles**
 
 - **Aviso** (#FFF4E5, texto #8A4B00) — avisos y chip "Datos de ejemplo": #FFF0DC / #8A4B00.
-- **Negativo** (#B0262C) — aceleración negativa, "Descartar" (fondo #FDE8E9).
-- **Neutro de acción** (#F0F1F3, texto #22262C) — "Buscar ángulo" y "Esperar un caso real".
+- **Negativo** (#B0262C) — aceleración negativa, "Ya está muy contado" (fondo #FDE8E9).
+- **Neutro de acción** (#F0F1F3, texto #22262C) — "Darle tu enfoque" y "Guardar para después".
 - **Saturación** (#FF9A3C) — barra de saturación (es una alerta suave, no un logro).
 - **Audiencia** — Tech #121418 · Negocio #8A919C · En español = Lima señal.
 
@@ -130,8 +130,8 @@ Base: **shadcn-vue** (sobre Reka UI), restyled con los tokens de §11. Iconos: `
   una baldosa #F2F3F5. Abre una paleta de comandos (temas, piezas y fuentes).
 - **Chip de etapa:** píldora, fondo y texto según §2, punto de 8px con el relleno (o trazo discontinuo en "Sin
   etapa"). Siempre con texto, nunca solo color.
-- **Chip de recomendación:** radio 8–10px, peso 600. "Publicar ya" en Lima señal; "Buscar ángulo" y "Esperar un caso real" en
-  neutro; "Descartar" en negativo.
+- **Chip de recomendación:** radio 8–10px, peso 600. "Publicar ya" en Lima señal; "Darle tu enfoque" y "Guardar para después" en
+  neutro; "Ya está muy contado" en negativo.
 - **Badge de outlier:** "6,1×" en Lima señal con texto Tinta (Explorar, lista de evidencias; outliers primero).
 - **Badge de evidencia:** "Observado" · "Estimado" · "Preliminar" en neutro, siempre visible junto al dato.
 - **Anillo de score:** 112px, trazo 9px, Tinta sobre Pista, número Bricolage 38px en el centro y "de 100" debajo.
@@ -446,8 +446,11 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 - Formato: decimales con coma ("6,1×"), espacio antes de % ("+80 %"), flechas ↑ ↓ → para la aceleración, fechas
   "17/10, 02:50 UTC".
 - **Etiquetas fijas:** Empieza a crecer · Crece rápido · En su punto alto · Ya muy cubierto · Sin tendencia clara | Publicar ya ·
-  Buscar ángulo · Esperar un caso real · Descartar | Observado · Estimado · Preliminar | confianza alta · media · baja | Datos · Vista (pasos
+  Darle tu enfoque · Guardar para después · Ya está muy contado | Observado · Estimado · Preliminar | confianza alta · media · baja | Datos · Vista (pasos
   del agente).
+- **Para cualquier negocio** (28/11): las recomendaciones dicen qué hacer («Darle tu enfoque» y «Guardar para después»
+  sustituyen a «Buscar ángulo» y «Esperar un caso real»), y la UI habla de «tu marca» y «tu audiencia», nunca de 30X. Los textos
+  que escribe el servidor se neutralizan al leerlos (`lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
 - **Texto del agente:** cada paso dice qué hace con un verbo ("Pulsando «Poca cobertura en Latinoamérica»", "Mostrando la
   evidencia de…"). La respuesta nombra el tema primero, da las cifras con su formato (↑ +80 %, "Alto · 82") y cita las
   oportunidades en las que se apoya. Si un dato falta, dice "no disponible".
@@ -548,8 +551,8 @@ no el acento de marca; el acento de marca es `--signal`.
   --secondary-hover: #e8eaed; /* Hover del botón secundario */
   --primary-hover: #2a2e35; /* Hover del botón primario */
   --ink-read: #22262c; /* Tinta de lectura */
-  --neutral-action: #f0f1f3; /* "Buscar ángulo" y "Esperar un caso real" */
-  --negative-bg: #fde8e9; /* "Descartar" */
+  --neutral-action: #f0f1f3; /* "Darle tu enfoque" y "Guardar para después" */
+  --negative-bg: #fde8e9; /* "Ya está muy contado" */
   --audience-business: #8a919c; /* Segmento Negocio de "Para quién importa" */
   --saturation: #ff9a3c; /* Barra de saturación */
   --window-previous: #c9ced6; /* Ventana anterior del timeline y de las mini barras */

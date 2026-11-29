@@ -38,7 +38,12 @@ describe('plain language', () => {
   })
 
   it('uses the exact labels from the spec table', () => {
-    expect(RECOMMENDATION_LABEL.wait_for_case).toBe('Esperar un caso real')
+    expect(RECOMMENDATION_LABEL).toEqual({
+      publish_now: 'Publicar ya',
+      find_angle: 'Darle tu enfoque',
+      wait_for_case: 'Guardar para después',
+      discard: 'Ya está muy contado',
+    })
     expect(LIFECYCLE_STYLE.emerging.label).toBe('Empieza a crecer')
     expect(LIFECYCLE_STYLE.accelerating.label).toBe('Crece rápido')
     expect(LIFECYCLE_STYLE.peaking.label).toBe('En su punto alto')

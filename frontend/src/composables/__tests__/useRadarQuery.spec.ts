@@ -89,15 +89,19 @@ describe('useRadarQuery', () => {
     expect(router.currentRoute.value.query).toEqual({ gap: '1', sort: 'acceleration' })
   })
 
-  it('reads the recommendation filter and writes it back unchanged', async () => {
-    const { radar, router } = await mountAt('/?recommendation=publish_now')
+  // La URL guarda el valor del contrato, no la etiqueta: cambiar el texto no rompe enlaces.
+  it.each(['publish_now', 'find_angle'] as const)(
+    'reads the recommendation filter %s and writes it back unchanged',
+    async (recommendation) => {
+      const { radar, router } = await mountAt(`/?recommendation=${recommendation}`)
 
-    expect(radar.query.value.recommendation).toBe('publish_now')
+      expect(radar.query.value.recommendation).toBe(recommendation)
 
-    await radar.update({})
+      await radar.update({})
 
-    expect(router.currentRoute.value.query).toEqual({ recommendation: 'publish_now' })
-  })
+      expect(router.currentRoute.value.query).toEqual({ recommendation })
+    },
+  )
 
   it('writes a patch to the URL and keeps unrelated params', async () => {
     const { radar, router } = await mountAt('/?lifecycle=peaking&utm=demo')

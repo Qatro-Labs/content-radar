@@ -140,15 +140,15 @@ export function latamGapLabel(latamGap: boolean | null): string {
   return `cobertura en Latinoamérica ${NOT_AVAILABLE}`
 }
 
-// Etiquetas fijas de DESIGN.md §9.
+// Etiquetas fijas de DESIGN.md §9: cada una dice qué hacer, para quien no es de marketing (28/11).
 export const RECOMMENDATION_LABEL: Record<Recommendation, string> = {
   publish_now: 'Publicar ya',
-  find_angle: 'Buscar ángulo',
-  wait_for_case: 'Esperar un caso real',
-  discard: 'Descartar',
+  find_angle: 'Darle tu enfoque',
+  wait_for_case: 'Guardar para después',
+  discard: 'Ya está muy contado',
 }
 
-// Cómo repiten el chip los motivos de backend/app/intelligence/ranking.py («Publicar: …»,
+// Cómo repiten la etiqueta anterior del chip los motivos de backend/app/intelligence/ranking.py («Publicar: …»,
 // «Esperar: …»); junto al chip, sobra. «Publicar ya con ángulo propio: …» conserva el matiz
 // («Con ángulo propio: …») y «Tema saturado: …» se queda: es la causa, no la etiqueta.
 const RESTATED_LABEL: Record<Recommendation, RegExp | null> = {

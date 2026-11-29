@@ -2,7 +2,7 @@
 // Por debajo de 720 px la tabla hace scroll dentro de su tarjeta. La cabecera de
 // OpportunityRanking comparte la rejilla.
 export const RANKING_GRID_CLASS =
-  'grid grid-cols-[32px_minmax(220px,1fr)_70px_104px_132px_140px] items-center gap-x-3 px-3'
+  'grid grid-cols-[32px_minmax(220px,1fr)_70px_104px_156px_140px] items-center gap-x-3 px-3'
 </script>
 
 <script setup lang="ts">
