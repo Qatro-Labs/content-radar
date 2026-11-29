@@ -21,8 +21,12 @@ const MAX_SEARCH_CHARS = 60
 // tools del agente (`MAX_TOPIC_ARG_CHARS`, backend/app/agent/tools.py).
 const MAX_TOPIC_CHARS = 60
 
+function isOpportunityId(id: string): boolean {
+  return OPPORTUNITY_ID.test(id)
+}
+
 function validOpportunityId(id: string | null): string | null {
-  return id !== null && OPPORTUNITY_ID.test(id) ? id : null
+  return id !== null && isOpportunityId(id) ? id : null
 }
 
 // D10: ningún cliente MCP de asistente está probado todavía (docs/mcp.md), así que el enlace lleva
@@ -38,12 +42,15 @@ export function buildAgentQuestion(
   question: string,
   turns: readonly AgentTurnView[],
   view: AgentViewContext | null,
+  // Los temas de los que trata la página (los de Esta semana). `/agent` no tiene esa pantalla,
+  // así que viajan como temas en foco hasta que una respuesta cite los suyos (29/11).
+  pageTopicIds: readonly string[] = [],
 ): AgentQuestion {
   const finished = finishedTurns(turns)
   const history = finished.slice(-MAX_HISTORY).map((turn) => turn.question)
-  const lastCited = finished.at(-1)?.answer?.cited ?? []
-  const focusIds = lastCited.slice(0, MAX_FOCUS_IDS).map((cited) => cited.id)
-  return { question, history, focus_ids: focusIds, view }
+  const lastCited = (finished.at(-1)?.answer?.cited ?? []).map((cited) => cited.id)
+  const inFocus = lastCited.length > 0 ? lastCited : pageTopicIds.filter(isOpportunityId)
+  return { question, history, focus_ids: inFocus.slice(0, MAX_FOCUS_IDS), view }
 }
 
 export interface ViewState {
@@ -106,6 +113,13 @@ const EXPLORE_SUGGESTIONS = [
   '¿Qué piezas rinden más frente a su canal?',
   'Busca piezas sobre agentes de IA',
   PUBLISH_NOW_QUESTION,
+]
+
+// Hablan de «estos temas»: Rad los recibe como temas en foco, sin saber que son los de la semana.
+export const WEEK_SUGGESTIONS = [
+  '¿Cuál de estos temas publico primero?',
+  '¿En qué se diferencian estos temas?',
+  '¿Qué pieza funcionó mejor en estos temas?',
 ]
 
 function hasTopic(view: AgentViewContext | null): boolean {

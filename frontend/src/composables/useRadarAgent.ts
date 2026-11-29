@@ -1,5 +1,5 @@
 import { createSharedComposable, promiseTimeout, useClipboard } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { AgentRequestError, askAgent } from '@/api/agent'
@@ -11,6 +11,7 @@ import {
   followUpSuggestions,
   MCP_DOCS_URL,
   suggestionsFor,
+  WEEK_SUGGESTIONS,
   viewContext,
 } from '@/lib/agentRequest'
 import {
@@ -99,7 +100,11 @@ export const useRadarAgent = createSharedComposable(() => {
   let agentNavigations = 0
 
   const screen = computed(() => screenOf(route.name))
-  const isAvailable = computed(() => !USING_FIXTURES && screen.value !== null)
+  // Esta semana no es una pantalla de `/agent`: Rad está, pero sin vista que mover ni señalar.
+  const isOnWeek = computed(() => route.name === RouteName.Week)
+  // La semana deja aquí sus temas para que Rad sepa de cuáles se le habla.
+  const weekTopicIds = ref<string[]>([])
+  const isAvailable = computed(() => !USING_FIXTURES && (screen.value !== null || isOnWeek.value))
   // El tema seleccionado en el Radar o abierto en el expediente.
   const openTopicId = computed(() => {
     if (screen.value === 'dossier') return firstString(route.params.id)
@@ -113,9 +118,10 @@ export const useRadarAgent = createSharedComposable(() => {
       radarQuery: radar.query.value,
     }),
   )
-  const suggestions = computed(() =>
-    turns.value.length === 0 ? suggestionsFor(view.value) : followUpSuggestions(view.value),
-  )
+  const suggestions = computed(() => {
+    if (turns.value.length > 0) return followUpSuggestions(view.value)
+    return isOnWeek.value ? WEEK_SUGGESTIONS : suggestionsFor(view.value)
+  })
 
   async function navigateAsAgent(to: RouteLocationRaw) {
     agentNavigations += 1
@@ -229,7 +235,8 @@ export const useRadarAgent = createSharedComposable(() => {
   async function ask(question: string): Promise<void> {
     const text = question.trim()
     if (text === '' || status.value !== 'idle') return
-    const body = buildAgentQuestion(text, turns.value, view.value)
+    const pageTopicIds = isOnWeek.value ? weekTopicIds.value : []
+    const body = buildAgentQuestion(text, turns.value, view.value, pageTopicIds)
     turns.value.push(newTurn(nextTurnId++, text))
     const turn = turns.value.at(-1)!
     controller = new AbortController()
@@ -247,6 +254,18 @@ export const useRadarAgent = createSharedComposable(() => {
       }
     }
     playback.end()
+  }
+
+  // Una pregunta que no sale de la barra (la fila de Esta semana, el buscador): la barra se abre
+  // para que se vea la respuesta, y desde una página sin Rad se pasa antes al Radar. La pregunta
+  // nueva manda sobre la que estuviera en curso.
+  async function askFromPage(question: string): Promise<void> {
+    if (USING_FIXTURES) return
+    stop()
+    if (!isAvailable.value) await router.push({ name: RouteName.Topics })
+    expand()
+    await nextTick()
+    await ask(question)
   }
 
   // Lo ya aplicado en la vista se queda; lo pendiente se descarta.
@@ -296,11 +315,14 @@ export const useRadarAgent = createSharedComposable(() => {
     sweepCount,
     agentRadarParams,
     isAvailable,
+    canAsk: !USING_FIXTURES,
+    weekTopicIds,
     isMinimized,
     hasUnread,
     minimize,
     expand,
     ask,
+    askFromPage,
     stop,
     newConversation,
     selectCited,

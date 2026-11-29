@@ -37,6 +37,8 @@ async function mountAgent(url = '/') {
       { path: '/', name: RouteName.Topics, component: Empty },
       { path: '/explore', name: RouteName.Explore, component: Empty },
       { path: '/explore/:id', name: RouteName.Dossier, component: Empty },
+      { path: '/semana', name: RouteName.Week, component: Empty },
+      { path: '/calendario', name: RouteName.Calendar, component: Empty },
     ],
   })
   let agent!: ReturnType<typeof useRadarAgent>
@@ -123,6 +125,57 @@ afterEach(() => {
 })
 
 describe('useRadarAgent', () => {
+  it('on the week page, asks about the topics of the week', async () => {
+    const { agent } = await setUp('/semana')
+    agent.weekTopicIds.value = ['opp_1', 'opp_2']
+    streams([answer(), DONE])
+
+    expect(agent.isAvailable.value).toBe(true)
+    expect(agent.suggestions.value).toContain('¿Cuál de estos temas publico primero?')
+    void agent.ask('¿Cuál de estos temas publico primero?')
+    await settle()
+
+    expect(vi.mocked(askAgent).mock.calls[0]?.[0]).toMatchObject({
+      focus_ids: ['opp_1', 'opp_2'],
+      view: null,
+    })
+  })
+
+  it('away from the week page, the topics of the week are not sent', async () => {
+    const { agent } = await setUp('/')
+    agent.weekTopicIds.value = ['opp_1']
+    streams([answer(), DONE])
+
+    void agent.ask('¿Qué acelera?')
+    await settle()
+
+    expect(vi.mocked(askAgent).mock.calls[0]?.[0].focus_ids).toEqual([])
+  })
+
+  it('a question from a page without Rad opens the radar and the bar before asking', async () => {
+    const { agent, router } = await setUp('/calendario')
+    streams([answer(), DONE])
+
+    expect(agent.isAvailable.value).toBe(false)
+    void agent.askFromPage('¿Qué publico esta semana?')
+    await settle()
+
+    expect(router.currentRoute.value.name).toBe(RouteName.Topics)
+    expect(agent.isMinimized.value).toBe(false)
+    expect(vi.mocked(askAgent).mock.calls[0]?.[0].question).toBe('¿Qué publico esta semana?')
+  })
+
+  it('a question from a page with Rad stays on that page', async () => {
+    const { agent, router } = await setUp('/semana')
+    streams([answer(), DONE])
+
+    void agent.askFromPage('¿En qué se diferencian estos temas?')
+    await settle()
+
+    expect(router.currentRoute.value.name).toBe(RouteName.Week)
+    expect(agent.isMinimized.value).toBe(false)
+  })
+
   it('applies a view step only once the presence has reached its target', async () => {
     const { agent, router } = await setUp()
     streams([

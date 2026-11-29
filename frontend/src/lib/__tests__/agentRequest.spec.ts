@@ -69,6 +69,31 @@ describe('buildAgentQuestion', () => {
     expect(body.focus_ids).toEqual(['opp_1'])
   })
 
+  it('before any answer, focuses on the topics the page is about', () => {
+    const body = buildAgentQuestion('¿Cuál publico primero?', [], null, ['opp_1', 'opp_2'])
+
+    expect(body.focus_ids).toEqual(['opp_1', 'opp_2'])
+  })
+
+  it('once an answer cited topics, those replace the topics of the page', () => {
+    const turns = [turn(1, 'done', ['opp_9'])]
+
+    expect(buildAgentQuestion('¿Y ese?', turns, null, ['opp_1']).focus_ids).toEqual(['opp_9'])
+  })
+
+  it('never sends a page topic the API would reject, nor more than six', () => {
+    const ids = ['no-es-un-id', 'opp_1', 'opp_2', 'opp_3', 'opp_4', 'opp_5', 'opp_6', 'opp_7']
+
+    expect(buildAgentQuestion('¿Cuál?', [], null, ids).focus_ids).toEqual([
+      'opp_1',
+      'opp_2',
+      'opp_3',
+      'opp_4',
+      'opp_5',
+      'opp_6',
+    ])
+  })
+
   it('sends what the person is looking at', () => {
     const view: AgentViewContext = { screen: 'dossier', opportunity_id: 'opp_1' }
 
