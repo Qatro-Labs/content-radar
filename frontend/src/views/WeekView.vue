@@ -11,6 +11,7 @@ import OtherTopicSearch from '@/components/week/OtherTopicSearch.vue'
 import WeekStrip from '@/components/week/WeekStrip.vue'
 import WeekTopicCard from '@/components/week/WeekTopicCard.vue'
 import { useWeekPlanner } from '@/composables/useWeekPlanner'
+import { LIST_ENTER_CLASS, staggerDelay } from '@/lib/motion'
 import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 import { filledCount, shortfallNote, slotStates, weekRange, weekTitle } from '@/lib/weekView'
 import { RouteName } from '@/router'
@@ -139,8 +140,10 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
       </p>
 
       <WeekTopicCard
-        v-for="pick in view.picks"
+        v-for="(pick, index) in view.picks"
         :key="pick.id"
+        :class="LIST_ENTER_CLASS"
+        :style="{ animationDelay: staggerDelay(index) }"
         :pick="pick"
         :entry="entryOf(pick)"
         :slots="view.slots"

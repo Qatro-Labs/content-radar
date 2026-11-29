@@ -367,6 +367,14 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 - El anillo de score se dibuja al cargar (1.1s) y la cifra cuenta hasta el nuevo valor al cambiar de selección (450ms).
 - Barras de métrica y de audiencia crecen hasta su valor (420ms); textos del panel con fundido y 4px de subida (300ms).
 - Ranking: entrada escalonada de 40ms por fila y barras de score que crecen.
+- **Entre páginas (29/11, propuesta A):** la vista nueva se funde en 220ms; la anterior se va sin animación. Las tarjetas
+  de Esta semana y las semanas del Calendario entran como las filas del ranking (6px de subida, 40ms entre una y otra).
+- **Pestaña activa:** el fondo es una sola píldora que se desliza de una pestaña a otra (240ms) en el menú, el
+  Calendario y la Evidencia. Las pestañas Radar · Ranking no: cada una monta su propia copia.
+- **Desplegables:** la fila del Calendario, la evidencia y los días de una tarjeta de la semana, y los criterios de
+  encaje crecen hasta su alto y se funden (240ms).
+- **Estados vacíos (29/11, propuesta B):** Rad (64px) baja la vista hacia el botón, y debajo van qué falta, el camino
+  en tres pasos y una sola acción. En Calendario y Briefs.
 
 **Crear: Rad redactando** (el efecto llamativo de Crear; artboard C1, 18/10)
 
@@ -409,6 +417,8 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 - Fuera del gráfico, `<Transition>` / `<TransitionGroup>` y CSS; `motion-v` solo si no alcanza.
 - Solo `transform` y `opacity` (barras con `scaleX` y `transform-origin: left`). Nada de animar `top`, `left`,
   `width` o `height` en producción.
+  Única excepción: los desplegables (`CollapsePanel.vue`) animan `grid-template-rows`, porque el contenido de debajo tiene
+  que bajar con ellos. La píldora de la pestaña activa se coloca sin animar y se desliza con `transform`.
 - Presencia del agente: una capa `position: absolute` sobre la raíz de la vista que se mueve con
   `transform: translate()`, con coordenadas medidas desde los elementos marcados como objetivo. El anillo de foco se
   coloca con `transform` sobre una caja del tamaño del objetivo. El prototipo E anima `left`, `top`, `width` y

@@ -49,9 +49,10 @@ async function removeBrief(id: number) {
       </button>
     </div>
 
-    <p v-else-if="briefs.length === 0" class="text-[15px] text-ink-soft">
-      Todavía no hay briefs del equipo.
-    </p>
+    <!-- Quien monta la lista puede poner su propio estado vacío (la página de Briefs lo hace). -->
+    <slot v-else-if="briefs.length === 0" name="empty">
+      <p class="text-[15px] text-ink-soft">Todavía no hay briefs del equipo.</p>
+    </slot>
 
     <template v-else>
       <p v-if="deletion.isError.value" role="alert" class="text-[15px] text-ink-soft">

@@ -67,14 +67,14 @@ function json(body: unknown, status = 200): Response {
   })
 }
 
-function stubApi(role: Schemas['WorkspaceRead']['role']) {
+function stubApi(role: Schemas['WorkspaceRead']['role'], calendar = CALENDAR) {
   const fetchMock = vi.fn<typeof fetch>(async (input) => {
     if (!(input instanceof Request)) throw new Error('openapi-fetch no envió un Request')
     const path = new URL(input.url).pathname
     if (path === '/api/v1/workspace') {
       return json({ slug: '30x', name: '30X', public_demo: true, role })
     }
-    if (path === '/api/v1/calendar') return json(CALENDAR)
+    if (path === '/api/v1/calendar') return json(calendar)
     if (path === '/api/v1/calendar/50' && input.method === 'PATCH') {
       return json({ ...ENTRY, status: 'published', published_at: '2026-11-30T15:00:00Z' })
     }
@@ -84,7 +84,7 @@ function stubApi(role: Schemas['WorkspaceRead']['role']) {
   return fetchMock
 }
 
-async function renderCalendar(): Promise<Router> {
+async function renderCalendar(path = '/calendario'): Promise<Router> {
   const [{ default: CalendarView }, { QueryClient, VueQueryPlugin }] = await Promise.all([
     import('../CalendarView.vue'),
     import('@tanstack/vue-query'),
@@ -98,7 +98,7 @@ async function renderCalendar(): Promise<Router> {
       { path: '/login', name: 'login', component: Blank },
     ],
   })
-  await router.push('/calendario')
+  await router.push(path)
   await router.isReady()
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(() => h(RouterView), { global: { plugins: [router, [VueQueryPlugin, { queryClient }]] } })
@@ -170,6 +170,27 @@ describe('CalendarView', () => {
     const link = await screen.findByRole('link', { name: /elige uno en Esta semana/ })
 
     expect(link.getAttribute('href')).toBe('/')
+  })
+
+  it('an empty calendar shows the steps to fill it and links to the week', async () => {
+    stubApi('member', { tab: 'upcoming', weeks: [] })
+    await renderCalendar()
+
+    expect(
+      await screen.findByRole('heading', { name: 'No hay nada programado desde hoy' }),
+    ).toBeTruthy()
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    const link = screen.getByRole('link', { name: 'Planear esta semana' })
+    expect(link.getAttribute('href')).toBe('/')
+  })
+
+  it('with nothing published yet, the empty state leads back to what is coming', async () => {
+    stubApi('member', { tab: 'published', weeks: [] })
+    const router = await renderCalendar('/calendario?tab=published')
+
+    await fireEvent.click(await screen.findByRole('button', { name: 'Ver próximas' }))
+
+    await vi.waitFor(() => expect(router.currentRoute.value.query.tab).toBe('upcoming'))
   })
 
   it('the export links follow the current tab', async () => {

@@ -6,6 +6,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import type { QueryState } from '@/api/opportunities'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
+import { useSlidingPill } from '@/composables/useSlidingPill'
 import {
   ALL_PLATFORMS,
   filterByPlatform,
@@ -49,6 +50,13 @@ const velocityNote = computed(() => {
 })
 
 const list = useTemplateRef<HTMLElement>('list')
+
+const { pillStyle } = useSlidingPill({
+  group: useTemplateRef<HTMLElement>('platformTabs'),
+  pill: useTemplateRef<HTMLElement>('pill'),
+  activeSelector: '[aria-pressed="true"]',
+  active: platform,
+})
 const reducedMotion = usePreferredReducedMotion()
 
 function scrollToPiece(url: string) {
@@ -91,19 +99,26 @@ watch(
         </div>
         <div
           v-if="pieces.length > 0"
+          ref="platformTabs"
           role="group"
           aria-label="Plataforma"
-          class="flex flex-wrap gap-0.5 self-start rounded-xl bg-secondary p-1"
+          class="relative flex flex-wrap gap-0.5 self-start rounded-xl bg-secondary p-1"
         >
+          <span
+            ref="pill"
+            aria-hidden="true"
+            class="absolute origin-top-left rounded-[9px] bg-card"
+            :style="pillStyle"
+          />
           <button
             v-for="segment in segments"
             :key="segment.platform"
             type="button"
             :aria-pressed="platform === segment.platform"
-            class="min-h-9 rounded-[9px] px-3.5 text-sm transition-colors duration-150 ease-out"
+            class="relative min-h-9 rounded-[9px] px-3.5 text-sm transition-colors duration-150 ease-out"
             :class="
               platform === segment.platform
-                ? 'bg-card font-semibold text-foreground'
+                ? 'font-semibold text-foreground'
                 : 'font-medium text-label hover:text-foreground'
             "
             @click="platform = segment.platform"
