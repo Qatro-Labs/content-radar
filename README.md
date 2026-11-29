@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://signal-pi-black.vercel.app/">Dashboard</a> ·
-  <a href="https://content-radar-production-9453.up.railway.app/docs">API</a> ·
+  <a href="https://content-radar-production-4ce5ee79.up.railway.app/docs">API</a> ·
   <a href="#conectar-el-mcp">MCP</a> ·
   <a href="docs/architecture.md">Arquitectura</a> ·
   <a href="docs/scoring.md">Algoritmo</a>
@@ -40,8 +40,8 @@
 | | |
 |---|---|
 | Dashboard | https://signal-pi-black.vercel.app/ |
-| API REST y su documentación | https://content-radar-production-9453.up.railway.app/docs |
-| Servidor MCP | https://content-radar-production-9453.up.railway.app/mcp |
+| API REST y su documentación | https://content-radar-production-4ce5ee79.up.railway.app/docs |
+| Servidor MCP | https://content-radar-production-4ce5ee79.up.railway.app/mcp |
 
 El dashboard pide iniciar sesión. Las credenciales del usuario demo van en la entrega del reto, no en este repositorio.
 
@@ -85,7 +85,7 @@ Las fórmulas y los umbrales de cada paso: [docs/scoring.md](docs/scoring.md).
 Solo lectura y con datos públicos. Seis tools: oportunidades en tendencia, análisis de una oportunidad, búsqueda de señales, comparación de audience fit, coste de operación y brief editorial.
 
 ```bash
-claude mcp add --transport http 30x-signal https://content-radar-production-9453.up.railway.app/mcp
+claude mcp add --transport http 30x-signal https://content-radar-production-4ce5ee79.up.railway.app/mcp
 ```
 
 Otros clientes (Claude web, MCP Inspector): [docs/mcp.md](docs/mcp.md).
