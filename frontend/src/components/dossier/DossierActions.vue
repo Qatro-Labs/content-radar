@@ -6,6 +6,7 @@ import { useClipboard } from '@vueuse/core'
 
 import ScoreRing from '@/components/opportunities/ScoreRing.vue'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 import { RouteName } from '@/router'
 import type { components } from '@/types/api'
 
@@ -70,7 +71,7 @@ function copyLink() {
     <div class="flex flex-col gap-2">
       <HoverHint :text="HELP.generateBrief">
         <RouterLink
-          :to="{ name: RouteName.Create, query: { opportunity: opportunity.id } }"
+          :to="{ name: RouteName.Week, query: { [WEEK_BRIEF_PARAM]: opportunity.id } }"
           :class="[PRIMARY_BUTTON_CLASS, ACTION_CLASS]"
         >
           Generar brief

@@ -451,6 +451,14 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 - **Para cualquier negocio** (28/11): las recomendaciones dicen qué hacer («Darle tu enfoque» y «Guardar para después»
   sustituyen a «Buscar ángulo» y «Esperar un caso real»), y la UI habla de «tu marca» y «tu audiencia», nunca de 30X. Los textos
   que escribe el servidor se neutralizan al leerlos (`lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
+- **Lectura sencilla y una sola puerta** (28/11, propuestas B3 y D1): cada tema abre con una frase que dice qué hacer
+  («Publícalo esta semana, aunque es pronto para saber si durará»), luego el tema y una línea con lo medido (ritmo,
+  fuentes, piezas que rinden 3×, cobertura en Latinoamérica), todo escrito en Python a partir de los datos
+  (`lib/plainReading.ts`). Debajo, la «Idea de post · sugerida por IA» (`post_idea`, del LLM), en una caja lima que no
+  aparece si no hay idea. Va en la semana, en el panel del Radar y en la cabecera del expediente; «Por qué importa»
+  completo queda en el expediente. Esta semana es la única puerta para escribir: el «+» desaparece, cada tarjeta lleva
+  «Preparar brief» y debajo «¿Prefieres escribir de otro tema?» busca entre el resto. El brief se prepara en un panel
+  lateral (`?brief_topic=`) sin salir de la semana; `/create` solo abre briefs guardados o enlaces a un tema.
 - **Texto del agente:** cada paso dice qué hace con un verbo ("Pulsando «Poca cobertura en Latinoamérica»", "Mostrando la
   evidencia de…"). La respuesta nombra el tema primero, da las cifras con su formato (↑ +80 %, "Alto · 82") y cita las
   oportunidades en las que se apoya. Si un dato falta, dice "no disponible".

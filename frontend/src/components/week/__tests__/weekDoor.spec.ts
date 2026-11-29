@@ -1,0 +1,104 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+
+import fixture from '@fixtures/opportunities.json'
+import { DEFAULT_BRIEF_OPTIONS } from '@/lib/briefView'
+import type { components } from '@/types/api'
+
+import BriefSheet from '../BriefSheet.vue'
+import OtherTopicSearch from '../OtherTopicSearch.vue'
+
+type Opportunity = components['schemas']['Opportunity']
+
+const base = (fixture.opportunities as components['schemas']['OpportunityList']).items[0]!
+const CYBER: Opportunity = {
+  ...base,
+  id: 'opp_cyber',
+  topic: 'Riesgos de ciberseguridad con IA para empresas',
+  recommendation: 'wait_for_case',
+}
+const WEEK: Opportunity = { ...base, id: 'opp_week', topic: 'Preparación de empleados' }
+
+const push = vi.fn()
+const mutate = vi.fn()
+
+vi.mock('vue-router', async (original) => ({
+  ...(await original<typeof import('vue-router')>()),
+  useRouter: () => ({ push, replace: push }),
+  useRoute: () => ({ query: {} }),
+}))
+
+vi.mock('@/api/opportunities', () => ({
+  useOpportunities: () => ({
+    data: ref({ items: [WEEK, CYBER] }),
+    isPending: ref(false),
+    isError: ref(false),
+  }),
+  useOpportunity: () => ({
+    data: ref(CYBER),
+    isPending: ref(false),
+    isError: ref(false),
+    refetch: vi.fn(),
+  }),
+  useOpportunityEvidence: () => ({
+    data: ref([]),
+    isPending: ref(false),
+    isError: ref(false),
+  }),
+}))
+
+vi.mock('@/api/editorial', () => ({
+  useBrief: () => ({
+    mutate,
+    data: ref(undefined),
+    error: ref(null),
+    variables: ref(undefined),
+    isPending: ref(false),
+    isSuccess: ref(false),
+    isError: ref(false),
+  }),
+}))
+
+const global = { stubs: { RouterLink: { template: '<a><slot /></a>' } } }
+
+beforeEach(() => {
+  push.mockReset()
+  mutate.mockReset()
+})
+afterEach(cleanup)
+
+describe('OtherTopicSearch', () => {
+  it('finds a topic outside the week and opens its brief in the week', async () => {
+    render(OtherTopicSearch, { props: { weekIds: ['opp_week'] }, global })
+
+    await fireEvent.update(screen.getByRole('searchbox', { name: 'Buscar otro tema' }), 'ciber')
+
+    expect(screen.queryByText(WEEK.topic)).toBeNull()
+    expect(screen.getByText(CYBER.topic)).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: `Preparar brief: ${CYBER.topic}` }))
+    expect(push).toHaveBeenCalledWith({ query: { brief_topic: 'opp_cyber' } })
+  })
+})
+
+describe('BriefSheet', () => {
+  it('shows the topic with what to do and prepares its brief with the default options', async () => {
+    render(BriefSheet, { props: { opportunityId: 'opp_cyber' }, global })
+
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(screen.getByText(CYBER.topic)).toBeTruthy()
+    expect(
+      screen.getByText('Guárdalo para después: todavía no hay un caso real ni datos suficientes'),
+    ).toBeTruthy()
+
+    await fireEvent.click(screen.getByRole('button', { name: /Generar brief/ }))
+    expect(mutate).toHaveBeenCalledWith({ opportunity_id: 'opp_cyber', ...DEFAULT_BRIEF_OPTIONS })
+  })
+
+  it('asks to close when the close button is pressed', async () => {
+    const { emitted } = render(BriefSheet, { props: { opportunityId: 'opp_cyber' }, global })
+
+    await fireEvent.click(await screen.findByRole('button', { name: 'Cerrar' }))
+    expect(emitted().close).toBeTruthy()
+  })
+})

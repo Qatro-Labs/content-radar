@@ -212,4 +212,17 @@ describe('WeekView', () => {
     expect(await screen.findByText(MARKUP)).toBeTruthy()
     expect(document.querySelector('img[src="x"]')).toBeNull()
   })
+
+  it('prepares a topic brief in a side panel without leaving the week', async () => {
+    stubApi({})
+    await renderWeek()
+
+    const card = (await screen.findByRole('link', { name: second.topic })).closest('article')!
+    expect(screen.getByRole('heading', { name: '¿Prefieres escribir de otro tema?' })).toBeTruthy()
+    await fireEvent.click(
+      within(card as HTMLElement).getByRole('button', { name: 'Preparar brief' }),
+    )
+
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+  })
 })

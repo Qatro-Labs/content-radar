@@ -14,7 +14,10 @@ import type { components } from '@/types/api'
 
 import BriefResultHeader from './BriefResultHeader.vue'
 
-const { brief } = defineProps<{ brief: components['schemas']['EditorialBrief'] }>()
+const { brief, link = null } = defineProps<{
+  brief: components['schemas']['EditorialBrief']
+  link?: string | null
+}>()
 
 const emit = defineEmits<{ edit: [] }>()
 
@@ -37,7 +40,7 @@ const tiles = computed(() => briefBrandTiles(brief))
   <!-- Todo el texto viene del LLM y de las fuentes: se pinta con interpolación, nunca como HTML
        (CLAUDE.md §2.6). Sin `overflow` en la tarjeta: rompería la cabecera pegada. -->
   <section aria-label="Brief generado" class="flex min-w-0 flex-col rounded-card bg-card">
-    <BriefResultHeader :brief @edit="emit('edit')" />
+    <BriefResultHeader :brief :link @edit="emit('edit')" />
 
     <div class="flex flex-col gap-[26px] p-6 sm:px-7 sm:pb-7">
       <!-- El gancho primero: es lo que se publica tal cual. -->

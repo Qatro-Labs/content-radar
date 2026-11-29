@@ -30,8 +30,6 @@ export const HELP = {
   navBriefs: 'Todos los briefs del equipo, guardados con su versión.',
   navExplore:
     'Todas las piezas de todos los temas, ordenadas por cuánto rinden frente a lo normal en su canal.',
-  navCreate:
-    'Prepara un brief para LinkedIn, Instagram, YouTube o una newsletter a partir de un tema.',
   navBrand: 'A quién le hablas, con qué tono y qué nunca dices: el perfil de tu marca.',
   search: 'Busca un tema, una pieza o una fuente por su nombre (atajo ⌘K).',
   period: 'Ventana de tiempo que se analiza. Por ahora el Radar solo calcula los últimos 7 días.',
@@ -73,7 +71,8 @@ export const HELP = {
     'Piezas que rinden 3× o más que lo normal en su canal. Señalan qué está funcionando, no por qué.',
   backToWeek: 'Vuelve a «Esta semana» sin quitar los filtros.',
   openDossier: 'Abre el expediente completo: evolución, encaje con tu marca y toda la evidencia.',
-  generateBrief: 'Prepara un brief de contenido a partir de este tema y su evidencia.',
+  generateBrief:
+    'Prepara un brief de contenido a partir de este tema y su evidencia, en Esta semana sin perder tu plan.',
   rad: 'Rad, el agente del Radar: pregúntale en lenguaje natural y responde moviendo la página, con los mismos filtros que usas tú y citando la evidencia.',
   minimizeRad: 'Minimizar',
   counterAll: 'Todos los temas de la semana: quita los filtros y los resaltados.',

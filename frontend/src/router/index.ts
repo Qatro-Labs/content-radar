@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import { hasSession } from '@/composables/useAuth'
 import { BRIEF_PARAM } from '@/lib/briefView'
+import { isBareCreate } from '@/lib/otherTopics'
 import { AUTH_REQUIRED, supabase } from '@/lib/supabase'
 import TopicsView from '@/views/TopicsView.vue'
 
@@ -61,6 +62,7 @@ export const router = createRouter({
       path: '/create',
       name: RouteName.Create,
       component: () => import('@/views/CreateView.vue'),
+      beforeEnter: (to) => (isBareCreate(to.query) ? { name: RouteName.Week } : true),
     },
     {
       path: '/marca',

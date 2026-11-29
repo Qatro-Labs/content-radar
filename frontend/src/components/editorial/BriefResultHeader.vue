@@ -9,7 +9,11 @@ import type { components } from '@/types/api'
 
 import BriefRadMark from './BriefRadMark.vue'
 
-const { brief } = defineProps<{ brief: components['schemas']['EditorialBrief'] }>()
+const { brief, link = null } = defineProps<{
+  brief: components['schemas']['EditorialBrief']
+  // Fuera del estudio (el panel de la semana), la URL de la página no abre este brief.
+  link?: string | null
+}>()
 
 const emit = defineEmits<{ edit: [] }>()
 
@@ -36,7 +40,7 @@ function copyBrief() {
 // Con las cuatro opciones en la URL, el enlace abre este mismo brief sin volver a gastar LLM.
 function copyLink() {
   lastCopied.value = LINK_COPIED
-  void linkClipboard.copy(window.location.href)
+  void linkClipboard.copy(link ?? window.location.href)
 }
 </script>
 

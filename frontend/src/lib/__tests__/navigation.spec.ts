@@ -14,8 +14,8 @@ describe('navigation', () => {
     ])
   })
 
-  it('keeps Explorar and Crear as shortcuts apart from the views', () => {
-    expect(NAV_SHORTCUTS.map((s) => s.label)).toEqual(['Lo que funciona', 'Crear brief'])
+  it('keeps Explorar as the only shortcut apart from the views', () => {
+    expect(NAV_SHORTCUTS.map((s) => s.label)).toEqual(['Lo que funciona'])
   })
 
   it('keeps the anchors Rad presses to reach the radar and Explorar', () => {
@@ -33,7 +33,7 @@ describe('navigation', () => {
     ['briefs', 'Briefs'],
     ['brand', 'Tu marca'],
     ['explore', 'Lo que funciona'],
-    ['create', 'Crear brief'],
+    ['create', 'Briefs'],
     ['login', null],
   ])('on %s the current entry is %s', (routeName, label) => {
     expect(currentNavEntry(routeName)?.label ?? null).toBe(label)

@@ -1,4 +1,4 @@
-import { CalendarDays, ChartLine, FileText, Palette, Plus, Radar, Sun } from '@lucide/vue'
+import { CalendarDays, ChartLine, FileText, Palette, Radar, Sun } from '@lucide/vue'
 import type { Component } from 'vue'
 
 import { AGENT_ANCHOR } from '@/lib/agentTargets'
@@ -48,7 +48,8 @@ export const NAV_VIEWS: readonly NavEntry[] = [
     name: RouteName.Briefs,
     label: 'Briefs',
     icon: FileText,
-    routes: [RouteName.Briefs],
+    // Un brief guardado se abre en el estudio (`/create?brief=`): sigue siendo «Briefs».
+    routes: [RouteName.Briefs, RouteName.Create],
     agentTarget: undefined,
     help: HELP.navBriefs,
   },
@@ -62,8 +63,9 @@ export const NAV_VIEWS: readonly NavEntry[] = [
   },
 ]
 
-// Explorar y Crear no están entre las cinco vistas: quedan como atajos aparte (`DESIGN.md` §9,
-// propuesta C). Rad entra a Explorar y a los expedientes por «Lo que funciona».
+// Explorar no está entre las cinco vistas: queda como atajo aparte (`DESIGN.md` §9, propuesta C).
+// Crear dejó de ser una entrada: se escribe desde la semana (D1, 28/11). Rad entra a Explorar y a
+// los expedientes por «Lo que funciona».
 export const NAV_SHORTCUTS: readonly NavEntry[] = [
   {
     name: RouteName.Explore,
@@ -72,14 +74,6 @@ export const NAV_SHORTCUTS: readonly NavEntry[] = [
     routes: [RouteName.Explore],
     agentTarget: AGENT_ANCHOR.navExplore,
     help: HELP.navExplore,
-  },
-  {
-    name: RouteName.Create,
-    label: 'Crear brief',
-    icon: Plus,
-    routes: [RouteName.Create],
-    agentTarget: undefined,
-    help: HELP.navCreate,
   },
 ]
 

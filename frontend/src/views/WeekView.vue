@@ -1,17 +1,40 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import type { Schemas } from '@/api/client'
 import { useWeek } from '@/api/week'
 import { SECONDARY_ON_CANVAS_CLASS } from '@/components/dossier/dossierClasses'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
+import BriefSheet from '@/components/week/BriefSheet.vue'
+import OtherTopicSearch from '@/components/week/OtherTopicSearch.vue'
 import WeekStrip from '@/components/week/WeekStrip.vue'
 import WeekTopicCard from '@/components/week/WeekTopicCard.vue'
 import { useWeekPlanner } from '@/composables/useWeekPlanner'
+import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 import { filledCount, shortfallNote, slotStates, weekRange, weekTitle } from '@/lib/weekView'
 import { RouteName } from '@/router'
 
 const SKELETON_CARDS = 3
+
+const route = useRoute()
+const router = useRouter()
+// D1 (28/11): el brief de un tema se prepara en un panel lateral; la URL dice cuál está abierto,
+// para recargar o compartir la vista con el panel.
+const briefTopicId = computed(() => {
+  const value = route.query[WEEK_BRIEF_PARAM]
+  return typeof value === 'string' && value ? value : null
+})
+
+function openBrief(id: string) {
+  void router.push({ query: { ...route.query, [WEEK_BRIEF_PARAM]: id } })
+}
+
+function closeBrief() {
+  const query = { ...route.query }
+  delete query[WEEK_BRIEF_PARAM]
+  void router.replace({ query })
+}
 
 const weekQuery = useWeek()
 const view = computed(() => weekQuery.data.value)
@@ -110,7 +133,10 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
         :busy-days="busyDays"
         :error="errorFor(pick)"
         @plan="(day) => planner.plan(pick.id, day)"
+        @brief="openBrief(pick.opportunity.id)"
       />
+
+      <OtherTopicSearch :week-ids="view.picks.map((p) => p.opportunity.id)" />
 
       <RouterLink
         :to="{ name: RouteName.Topics }"
@@ -119,5 +145,12 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
         Ver los {{ view.total_topics }} temas en el Radar →
       </RouterLink>
     </template>
+
+    <BriefSheet
+      v-if="briefTopicId"
+      :key="briefTopicId"
+      :opportunity-id="briefTopicId"
+      @close="closeBrief"
+    />
   </div>
 </template>

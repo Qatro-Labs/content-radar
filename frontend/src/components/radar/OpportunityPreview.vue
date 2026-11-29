@@ -21,6 +21,7 @@ import { actionSentence, postIdea, whyNowLine } from '@/lib/plainReading'
 import type { RankedOpportunity } from '@/lib/radarView'
 import { AGENT_ANCHOR } from '@/lib/agentTargets'
 import { isDescending } from '@/lib/lifecycle'
+import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 import { RouteName } from '@/router'
 
 const { opportunity, total } = defineProps<{ opportunity: RankedOpportunity; total: number }>()
@@ -164,7 +165,7 @@ const BUTTON_CLASS =
       </HoverHint>
       <HoverHint :text="HELP.generateBrief">
         <RouterLink
-          :to="{ name: RouteName.Create, query: { opportunity: opportunity.id } }"
+          :to="{ name: RouteName.Week, query: { [WEEK_BRIEF_PARAM]: opportunity.id } }"
           class="flex-[1_1_160px] bg-secondary text-secondary-foreground hover:bg-secondary-hover"
           :class="BUTTON_CLASS"
         >

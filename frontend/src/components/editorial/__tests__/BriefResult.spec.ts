@@ -82,6 +82,16 @@ describe('BriefResult', () => {
     )
   })
 
+  it('copies the link it is given when shown outside the studio', async () => {
+    const copies = captureCopies()
+    const link = 'http://localhost:3000/create?brief=7'
+    render(BriefResult, { props: { brief: BRIEF, link } })
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Copiar enlace' }))
+
+    expect(copies).toEqual([link])
+  })
+
   it('copies the link that reopens this brief', async () => {
     const copies = captureCopies()
     render(BriefResult, { props: { brief: BRIEF } })

@@ -31,7 +31,7 @@ const { pick, entry, slots, canEdit, busyDays, error } = defineProps<{
   error: string | null
 }>()
 
-const emit = defineEmits<{ plan: [day: Weekday] }>()
+const emit = defineEmits<{ plan: [day: Weekday]; brief: [] }>()
 
 const isPickerOpen = ref(false)
 const isEvidenceOpen = ref(false)
@@ -92,10 +92,14 @@ function choose(day: Weekday) {
             Abrir brief
           </RouterLink>
         </template>
+        <!-- D1: la semana es la puerta para escribir; el brief se prepara al lado. -->
+        <button v-else type="button" :class="PRIMARY_BUTTON_CLASS" @click="emit('brief')">
+          Preparar brief
+        </button>
         <button
-          v-else-if="canEdit"
+          v-if="entry === null && canEdit"
           type="button"
-          :class="PRIMARY_BUTTON_CLASS"
+          :class="SECONDARY_BUTTON_CLASS"
           :aria-expanded="isPickerOpen"
           :disabled="isScheduling"
           @click="isPickerOpen = !isPickerOpen"
