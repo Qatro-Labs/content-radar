@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { suggestionsFor } from '@/lib/agentRequest'
 import { ratioLabel } from '@/lib/evidenceFormat'
 import { COMPONENT_LABEL, CRITERION_LABEL } from '@/lib/dossierView'
 import { EXPLORE_FILTER_LABEL } from '@/lib/exploreView'
@@ -33,6 +34,9 @@ describe('plain language', () => {
       ...Object.values(SCORE_COMPONENT_HELP),
       ...Object.values(COMPONENT_LABEL),
       ...Object.values(CRITERION_LABEL),
+      ...suggestionsFor({ screen: 'dossier', opportunity_id: 'opp_1' } as Parameters<
+        typeof suggestionsFor
+      >[0]),
     ].join(' ')
     expect(visible).not.toMatch(/30X|LATAM/)
   })

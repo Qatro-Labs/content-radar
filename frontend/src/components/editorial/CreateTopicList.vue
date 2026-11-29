@@ -54,7 +54,7 @@ const ROW_GAP_CLASS = 'gap-2.5 sm:gap-4'
         <input
           v-model="text"
           type="search"
-          placeholder="Buscar tema: agentes, coste, LATAM…"
+          placeholder="Buscar tema: agentes, coste, ventas…"
           class="min-w-0 flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
         />
       </label>

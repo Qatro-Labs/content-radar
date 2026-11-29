@@ -2,7 +2,7 @@ import type { components } from '@/types/api'
 
 import { countLabel } from './evidenceFormat'
 import { LIFECYCLE_STYLE } from './lifecycle'
-import { CONFIDENCE_LABEL, RECOMMENDATION_LABEL } from './opportunityFormat'
+import { CONFIDENCE_LABEL } from './opportunityFormat'
 import {
   resetViewPatch,
   type Lifecycle,
@@ -276,13 +276,21 @@ function stageLabel(lifecycle: Lifecycle): string {
   return LIFECYCLE_STYLE[lifecycle].label.toLowerCase()
 }
 
+// La etiqueta del chip ya no siempre es un verbo («Ya está muy contado»): el resumen tiene su frase.
+const RECOMMENDATION_FILTER_PHRASE: Record<Recommendation, string> = {
+  publish_now: 'para publicar ya',
+  find_angle: 'para darle tu enfoque',
+  wait_for_case: 'que conviene guardar para después',
+  discard: 'que ya están muy contados',
+}
+
 function describeFilters(query: RadarQuery): string {
   const parts: string[] = []
   if (query.lifecycle.length > 0) {
     parts.push(`etapa ${query.lifecycle.map(stageLabel).join(STAGE_SEPARATOR)}`)
   }
   if (query.recommendation) {
-    parts.push(`para ${RECOMMENDATION_LABEL[query.recommendation].toLowerCase()}`)
+    parts.push(RECOMMENDATION_FILTER_PHRASE[query.recommendation])
   }
   if (query.gap) parts.push('con poca cobertura en Latinoamérica')
   if (query.confidence) parts.push(`confianza ${CONFIDENCE_LABEL[query.confidence]}`)
