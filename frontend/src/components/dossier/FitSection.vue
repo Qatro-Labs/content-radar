@@ -31,14 +31,14 @@ const criteria = computed(() =>
 <template>
   <section
     data-agent="dossier-fit"
-    aria-label="Encaje con 30X"
+    aria-label="Encaje con tu marca"
     :class="[CARD_CLASS, 'flex-col gap-5']"
   >
     <div class="flex flex-wrap gap-x-10 gap-y-6">
       <div class="flex flex-[1_1_260px] flex-col gap-2">
         <h2 :class="[CARD_TITLE_CLASS, 'flex items-center gap-1.5']">
-          Encaje con 30X
-          <InfoTip label="el encaje con 30X" :text="HELP.fit" />
+          Encaje con tu marca
+          <InfoTip label="el encaje con tu marca" :text="HELP.fit" />
         </h2>
         <span class="font-display text-5xl leading-none font-semibold tracking-[-0.04em]">
           {{ formatFit(opportunity.audience_fit_score) }}

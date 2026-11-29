@@ -94,7 +94,7 @@ describe('componentRows', () => {
 
     expect(rows.map((row) => row.label)).toEqual([
       'Crecimiento',
-      'Encaje con 30X',
+      'Encaje con tu marca',
       'Fuentes',
       'Poco cubierto todavía',
       'Fácil de llevar a contenido',

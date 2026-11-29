@@ -7,7 +7,7 @@ type Schemas = components['schemas']
 
 export const RECOMMENDATION_HELP: Record<Schemas['Recommendation'], string> = {
   publish_now:
-    'Encaja con la audiencia de 30X y conviene publicarlo esta semana. En algunos temas el crecimiento aún no está demostrado: lo dice su motivo.',
+    'Le sirve a tu audiencia y conviene publicarlo esta semana. Si el crecimiento aún no está demostrado, lo dice su motivo.',
   find_angle:
     'Interesa, pero hace falta un enfoque propio antes de publicar: ya hay cobertura o el encaje es medio.',
   wait_for_case: 'Aún no hay un caso real o datos suficientes: mejor esperar.',
@@ -38,23 +38,22 @@ export const HELP = {
 
   // Radar
   counterPublishNow:
-    'Temas que encajan con la audiencia de 30X y conviene publicar esta semana. En algunos el crecimiento aún no está demostrado. Pulsa para ver solo esos.',
+    'Temas que encajan con tu audiencia y conviene publicar esta semana. En algunos el crecimiento aún no está demostrado. Pulsa para ver solo esos.',
   weekPublishNow:
-    'Temas que encajan con la audiencia de 30X y conviene publicar esta semana. En algunos el crecimiento aún no está demostrado.',
+    'Temas que encajan con tu audiencia y conviene publicar esta semana. En algunos el crecimiento aún no está demostrado.',
   counterAccelerating:
     'Temas con más del 50 % de piezas nuevas que los 3 días anteriores, en 3 fuentes o más. Pulsa para ver solo esos.',
   counterEmerging:
     'Temas que empiezan a crecer, en pocas fuentes y con poco contenido parecido: la ocasión de llegar antes. Pulsa para ver solo esos.',
   radar:
-    'Cada burbuja es un tema. Más arriba, más crece; más a la derecha, más encaja con 30X. El tamaño es la fuerza de la evidencia y el color, su etapa. Pulsa una burbuja para ver el tema al lado.',
+    'Cada burbuja es un tema. Más arriba, más crece; más a la derecha, más encaja con tu marca. El tamaño es la fuerza de la evidencia y el color, su etapa. Pulsa una burbuja para ver el tema al lado.',
   axisGrowth:
     'Crecimiento (0–100): cuántas piezas nuevas aparecen, si se aceleran y si alguna rinde muy por encima de lo normal.',
   axisFit:
-    'Encaje con 30X (0–100): evaluación editorial de si el tema sirve a ejecutivos y equipos de Latinoamérica. No es una medición.',
-  quadrantPriority: 'Crece y encaja con 30X: lo primero que hay que mirar.',
-  quadrantGrowthOnly:
-    'Crece, pero a la audiencia de 30X le interesa poco. Puede servir con otro ángulo.',
-  quadrantFitOnly: 'Encaja con 30X, pero no está creciendo ahora.',
+    'Encaje con tu marca (0–100): evaluación editorial de si el tema le sirve a tu cliente, según el perfil de Tu marca. No es una medición.',
+  quadrantPriority: 'Crece y encaja con tu marca: lo primero que hay que mirar.',
+  quadrantGrowthOnly: 'Crece, pero a tu audiencia le interesa poco. Puede servir con otro ángulo.',
+  quadrantFitOnly: 'Encaja con tu marca, pero no está creciendo ahora.',
   quadrantWeak: 'Ni crece ni encaja: poca señal por ahora.',
   pulse: 'Las burbujas que laten están creciendo: cuanto más rápido laten, más aceleran.',
   ranking:
@@ -68,11 +67,11 @@ export const HELP = {
   colAcceleration:
     'Cuánto más rápido aparecen piezas en los últimos 3 días que en los 3 anteriores, ajustado por el volumen de las fuentes. Debajo, las piezas nuevas de cada ventana. Si dice «Estimado» o «Preliminar», hay pocos datos.',
   colScore:
-    'Oportunidad (0–100): combina crecimiento, encaje con 30X, número de fuentes, lo poco cubierto que está y lo fácil que es llevarlo a contenido.',
+    'Oportunidad (0–100): combina crecimiento, encaje con tu marca, número de fuentes, lo poco cubierto que está y lo fácil que es llevarlo a contenido.',
   outliers:
     'Piezas que rinden 3× o más que lo normal en su canal. Señalan qué está funcionando, no por qué.',
   backToWeek: 'Vuelve a «Esta semana» sin quitar los filtros.',
-  openDossier: 'Abre el expediente completo: evolución, encaje con 30X y toda la evidencia.',
+  openDossier: 'Abre el expediente completo: evolución, encaje con tu marca y toda la evidencia.',
   generateBrief: 'Prepara un brief de contenido a partir de este tema y su evidencia.',
   rad: 'Rad, el agente del Radar: pregúntale en lenguaje natural y responde moviendo la página, con los mismos filtros que usas tú y citando la evidencia.',
   minimizeRad: 'Minimizar',
@@ -94,7 +93,7 @@ export const HELP = {
   tileNewPieces: 'Piezas nuevas del tema en los últimos 3 días, frente a los 3 días anteriores.',
   tileAcceleration:
     'Cuánto más rápido aparecen piezas en los últimos 3 días que en los 3 anteriores, ajustado por el volumen de las fuentes.',
-  tileFit: 'Encaje con 30X: evaluación editorial de seis criterios, no una medición.',
+  tileFit: 'Encaje con tu marca: evaluación editorial de seis criterios, no una medición.',
   tileSources:
     'Fuentes distintas en las que aparece el tema. Un medio o un canal cuenta una vez, y las republicaciones no suman.',
   whyItMatters:
@@ -131,7 +130,7 @@ export const HELP = {
 export const SCORE_COMPONENT_HELP: Record<Schemas['ScoreComponentName'], string> = {
   momentum:
     'Crecimiento: piezas nuevas, aceleración y piezas que rinden muy por encima de lo normal.',
-  audience_fit: 'Encaje con 30X: evaluación editorial de seis criterios, de 0 a 100.',
+  audience_fit: 'Encaje con tu marca: evaluación editorial de seis criterios, de 0 a 100.',
   cross_source: 'Fuentes: en cuántas fuentes distintas aparece el tema.',
   freshness: 'Poco cubierto todavía: cuanto menos contenido parecido hay, más alto.',
   actionability: 'Fácil de llevar a contenido: si el tema da para una pieza concreta y útil.',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ratioLabel } from '@/lib/evidenceFormat'
+import { COMPONENT_LABEL, CRITERION_LABEL } from '@/lib/dossierView'
 import { EXPLORE_FILTER_LABEL } from '@/lib/exploreView'
 import { GROWTH_HELP, HELP, RECOMMENDATION_HELP, SCORE_COMPONENT_HELP } from '@/lib/helpText'
 import { LIFECYCLE_STYLE } from '@/lib/lifecycle'
@@ -23,6 +24,17 @@ describe('plain language', () => {
       ...Object.values(SCORE_COMPONENT_HELP),
     ].join(' ')
     expect(visible).not.toMatch(/outlier|momentum|LATAM|Emergente|Saturado|En pico|independientes/i)
+  })
+
+  it('no fixed UI text names 30X', () => {
+    const visible = [
+      ...Object.values(RECOMMENDATION_HELP),
+      ...Object.values(HELP),
+      ...Object.values(SCORE_COMPONENT_HELP),
+      ...Object.values(COMPONENT_LABEL),
+      ...Object.values(CRITERION_LABEL),
+    ].join(' ')
+    expect(visible).not.toMatch(/30X|LATAM/)
   })
 
   it('uses the exact labels from the spec table', () => {

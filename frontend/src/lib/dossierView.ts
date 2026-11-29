@@ -113,7 +113,7 @@ export function splitTimeline(timeline: OpportunityTimeline, lastUpdated: string
 
 export const COMPONENT_LABEL: Record<ScoreComponentName, string> = {
   momentum: 'Crecimiento',
-  audience_fit: 'Encaje con 30X',
+  audience_fit: 'Encaje con tu marca',
   cross_source: 'Fuentes',
   freshness: 'Poco cubierto todavía',
   actionability: 'Fácil de llevar a contenido',
@@ -168,8 +168,8 @@ export const CRITERION_LABEL: Record<FitCriterion, string> = {
   business_impact: 'Impacto en decisiones empresariales',
   org_application: 'Aplicación real en organizaciones',
   exec_readability: 'Comprensible para directivos no técnicos',
-  latam_relevance: 'Relevancia para LATAM',
-  pillar_fit: 'Encaje con los pilares de 30X',
+  latam_relevance: 'Relevancia para Latinoamérica',
+  pillar_fit: 'Encaje con tus temas',
   actionable_content: 'Fácil de llevar a contenido',
 }
 
