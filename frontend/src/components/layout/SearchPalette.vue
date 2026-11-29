@@ -5,9 +5,11 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { useAllEvidence, useOpportunities } from '@/api/opportunities'
+import RadMark, { type RadMarkState } from '@/components/agent/RadMark.vue'
 import StageDot from '@/components/explore/StageDot.vue'
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command'
 import { DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { useRadarAgent } from '@/composables/useRadarAgent'
 import { countLabel, PLATFORM_LABEL } from '@/lib/evidenceFormat'
 import { EXPLORE_TEXT_PARAM } from '@/lib/exploreView'
 import { formatScore } from '@/lib/opportunityFormat'
@@ -71,6 +73,20 @@ function openTopic(id: string) {
   go(topicDestination(route.name, id))
 }
 
+// Propuesta A (29/11): lo que se escribe también se le puede preguntar a Rad, siempre en la
+// última fila, haya resultados o no. La fila se queda pegada al pie de la lista: con muchos
+// resultados, no hay que desplazarse para verla.
+const agent = useRadarAgent()
+const RAD_SIZE_PX = 28
+const RAD_RESTING: RadMarkState = { working: false, scanKey: 0, blinkKey: 0, lookAt: null }
+const question = computed(() => text.value.trim())
+
+function askRad() {
+  const asked = question.value
+  open.value = false
+  void agent.askFromPage(asked)
+}
+
 function openSourceInExplore(source: string) {
   go({ name: RouteName.Explore, query: { [EXPLORE_TEXT_PARAM]: source } })
 }
@@ -113,7 +129,7 @@ const META_CLASS = 'truncate text-[13px] text-muted-foreground'
         />
       </label>
 
-      <CommandList class="max-h-[min(60dvh,480px)] px-2 pb-2">
+      <CommandList class="max-h-[min(60dvh,480px)] px-2">
         <CommandGroup v-if="results.topics.length > 0" heading="Temas" :class="GROUP_CLASS">
           <CommandItem
             v-for="topic in results.topics"
@@ -172,12 +188,25 @@ const META_CLASS = 'truncate text-[13px] text-muted-foreground'
             </span>
           </CommandItem>
         </CommandGroup>
+
+        <p v-if="showNoMatches" class="px-3 pt-2 pb-3 text-[15px] text-ink-soft">
+          Ningún tema, pieza o fuente coincide con «{{ question }}».
+        </p>
+
+        <CommandGroup
+          v-if="agent.canAsk && question !== ''"
+          class="sticky bottom-0 mt-1 border-t border-table-line bg-popover p-0 py-2"
+        >
+          <CommandItem value="rad:ask" :class="ITEM_CLASS" class="bg-signal-wash" @select="askRad">
+            <RadMark :state="RAD_RESTING" :size="RAD_SIZE_PX" />
+            <span class="min-w-0 flex-1 truncate font-medium">
+              Preguntarle a Rad: «{{ question }}»
+            </span>
+          </CommandItem>
+        </CommandGroup>
       </CommandList>
 
       <p v-if="statusLine" class="px-5 pb-4 text-sm text-muted-foreground">{{ statusLine }}</p>
-      <p v-if="showNoMatches" class="px-5 pt-2 pb-6 text-[15px] text-ink-soft">
-        Ningún tema, pieza o fuente coincide con «{{ text.trim() }}».
-      </p>
     </Command>
   </DialogContent>
 </template>

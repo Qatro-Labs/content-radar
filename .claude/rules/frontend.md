@@ -34,6 +34,10 @@ Antes de tocar UI, lee `DESIGN.md`.
      la URL igual que los controles, así que una vista de Rad se puede compartir y repetir. El frontend
      no llama al LLM ni al MCP: consume el stream de eventos del backend (`useRadarAgent`). Componentes
      y movimiento en `DESIGN.md` §4 y §7.
+     Desde el 29/11 también está en **Esta semana**: una fila bajo el título con preguntas ya escritas,
+     y la misma barra. `/agent` no tiene esa pantalla, así que los temas de la semana viajan como temas
+     en foco y Rad solo puede hablar de los que siguen en la ejecución servida. El buscador (⌘K) lleva
+     siempre una última fila «Preguntarle a Rad», que desde una página sin Rad abre antes el Radar.
 2. **Explore (Evidencia):** dos estados, los dos con contenido propio.
    - **Sin tema (`/explore`): «Lo que está funcionando».** Todas las piezas de todos los temas: tabla ordenada por
      rendimiento frente a su canal (outliers primero; sin gráfico de dispersión, descartado el 17/10) y panel lateral

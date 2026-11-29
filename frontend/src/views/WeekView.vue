@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { Schemas } from '@/api/client'
@@ -7,9 +7,11 @@ import { useWeek } from '@/api/week'
 import { SECONDARY_ON_CANVAS_CLASS } from '@/components/dossier/dossierClasses'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
 import BriefSheet from '@/components/week/BriefSheet.vue'
+import WeekAskRad from '@/components/week/WeekAskRad.vue'
 import OtherTopicSearch from '@/components/week/OtherTopicSearch.vue'
 import WeekStrip from '@/components/week/WeekStrip.vue'
 import WeekTopicCard from '@/components/week/WeekTopicCard.vue'
+import { useRadarAgent } from '@/composables/useRadarAgent'
 import { useWeekPlanner } from '@/composables/useWeekPlanner'
 import { LIST_ENTER_CLASS, staggerDelay } from '@/lib/motion'
 import { WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
@@ -55,6 +57,11 @@ function closeBrief() {
 const weekQuery = useWeek()
 const view = computed(() => weekQuery.data.value)
 const planner = useWeekPlanner(view)
+
+const agent = useRadarAgent()
+watchEffect(() => {
+  agent.weekTopicIds.value = (view.value?.picks ?? []).map((pick) => pick.opportunity.id)
+})
 
 const states = computed(() => (view.value ? slotStates(view.value, planner.pending.value) : []))
 const busyDays = computed(() => {
@@ -125,6 +132,8 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
           para planear la semana.
         </p>
       </header>
+
+      <WeekAskRad v-if="agent.canAsk && view.picks.length > 0" @ask="agent.askFromPage" />
 
       <WeekStrip
         v-if="view.slots.length > 0"

@@ -79,7 +79,8 @@ const isScanning = computed(() => state.working && state.scanKey > 0 && !isSweep
 
 <template>
   <span ref="mark" aria-hidden="true" class="flex shrink-0 bg-primary" :style="containerStyle">
-    <svg viewBox="0 0 40 40" :width="size" :height="size">
+    <!-- `size-full`: dentro de un CommandItem, shadcn fija en 16 px todo svg sin clase de tamaño. -->
+    <svg viewBox="0 0 40 40" :width="size" :height="size" class="size-full">
       <g :key="state.blinkKey" class="rad-layer" :class="{ 'rad-blink': isBlinking }">
         <g
           class="rad-layer"
