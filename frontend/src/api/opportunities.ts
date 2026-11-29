@@ -1,6 +1,8 @@
 import { queryOptions, useQuery } from '@tanstack/vue-query'
 import { toValue, type MaybeRefOrGetter } from 'vue'
 
+import { neutralizeOpportunity } from '@/lib/brandNeutral'
+
 import { api, type Schemas } from './client'
 
 type OpportunityList = Schemas['OpportunityList']
@@ -30,11 +32,16 @@ const HTTP_NOT_FOUND = 404
 async function loadFixture() {
   const fixture = await import('@fixtures/opportunities.json')
   // El JSON se generó contra el schema de Opportunity y opportunities.spec.ts lo vigila.
+  const list = fixture.default.opportunities as OpportunityList
   return {
-    list: fixture.default.opportunities as OpportunityList,
+    list: neutralizeList(list),
     evidence: fixture.default.evidence as Record<string, Evidence[]>,
     timeline: fixture.default.timeline as Record<string, OpportunityTimeline>,
   }
+}
+
+function neutralizeList(list: OpportunityList): OpportunityList {
+  return { ...list, items: list.items.map(neutralizeOpportunity) }
 }
 
 async function fetchOpportunities(): Promise<OpportunityList | null> {
@@ -42,7 +49,7 @@ async function fetchOpportunities(): Promise<OpportunityList | null> {
     params: { query: { period: ANALYZED_PERIOD } },
   })
   if (error !== undefined || data === undefined) throw new Error('GET /opportunities falló')
-  return data
+  return data === null ? null : neutralizeList(data)
 }
 
 async function fetchOpportunity(id: string): Promise<Opportunity | null> {
@@ -55,7 +62,7 @@ async function fetchOpportunity(id: string): Promise<Opportunity | null> {
   })
   if (response.status === HTTP_NOT_FOUND) return null
   if (error !== undefined || data === undefined) throw new Error('GET /opportunities/{id} falló')
-  return data
+  return neutralizeOpportunity(data)
 }
 
 async function fetchEvidence(id: string): Promise<Evidence[]> {
