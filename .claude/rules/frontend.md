@@ -82,6 +82,16 @@ los datos ni bajar el rendimiento. Detalle en `DESIGN.md` §7.
 Referencias de inspiración para el equipo (galerías, bloques de React como referencia visual,
 assets): `docs/design-resources.md`.
 
+## Capturas de antes y después
+
+Todo cambio que se vea en la interfaz lleva capturas del antes y del después (decidido el 29/11).
+
+- **Antes de editar**, captura la vista tal como está, con datos reales (API local o desplegada), no con el fixture.
+- **Después**, captura la misma vista, con el mismo tamaño de ventana, el mismo estado y los mismos datos, para que se comparen lado a lado.
+- Escritorio siempre (1440×900). Si el cambio afecta a la composición, también móvil (~400 px de ancho).
+- Enséñalas a la persona al presentar el cambio y nómbralas en la descripción del PR (qué vista, qué tamaño).
+- Si no pudiste tomar alguna, dilo: no se da por revisado lo que no se vio.
+
 ## Diseñar con agentes
 
 - `DESIGN.md` en la raíz (formato DESIGN.md de Google Stitch: paleta, tipografía, espaciado, radios,
