@@ -60,7 +60,7 @@ async function submit() {
       class="flex items-center justify-center gap-2 font-display text-xl font-bold tracking-[-0.03em]"
     >
       <span class="size-3.5 rounded-[4px] bg-signal" aria-hidden="true" />
-      30X Signal
+      Signal
     </div>
 
     <section v-if="!isConfigured" :class="CARD_CLASS" class="flex-col gap-3">

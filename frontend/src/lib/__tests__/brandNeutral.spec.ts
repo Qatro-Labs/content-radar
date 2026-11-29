@@ -19,6 +19,7 @@ describe('neutralBrandText', () => {
     ['según el perfil de 30X', 'según el perfil de tu marca'],
     ['aún no se cubre en LATAM', 'aún no se cubre en Latinoamérica'],
     ['un directivo de 30X', 'un directivo de tu marca'],
+    ['lo mide 30X Signal', 'lo mide Signal'],
     ['sin cambios: 70 % de negocio, 3×', 'sin cambios: 70 % de negocio, 3×'],
   ])('%j', (input, expected) => {
     expect(neutralBrandText(input)).toBe(expected)
