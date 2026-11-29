@@ -17,6 +17,8 @@ const CYBER: Opportunity = {
   id: 'opp_cyber',
   topic: 'Riesgos de ciberseguridad con IA para empresas',
   recommendation: 'wait_for_case',
+  growth_status: 'observed',
+  confidence: 'medium',
 }
 const WEEK: Opportunity = { ...base, id: 'opp_week', topic: 'Preparación de empleados' }
 
@@ -87,12 +89,24 @@ describe('BriefSheet', () => {
 
     expect(await screen.findByRole('dialog')).toBeTruthy()
     expect(screen.getByText(CYBER.topic)).toBeTruthy()
-    expect(
-      screen.getByText('Guárdalo para después: todavía no hay un caso real ni datos suficientes'),
-    ).toBeTruthy()
+    expect(screen.getByText('Guárdalo para después: todavía no hay un caso real')).toBeTruthy()
 
     await fireEvent.click(screen.getByRole('button', { name: /Generar brief/ }))
     expect(mutate).toHaveBeenCalledWith({ opportunity_id: 'opp_cyber', ...DEFAULT_BRIEF_OPTIONS })
+  })
+
+  it('writes a week topic brief from its frozen copy and its run', async () => {
+    const frozen: Opportunity = { ...CYBER, id: 'opp_frozen', topic: 'Tema congelado' }
+    const pick = { id: 42, position: 1, opportunity: frozen, evidence: [], entry_id: null }
+    render(BriefSheet, { props: { opportunityId: 'opp_frozen', pick }, global })
+
+    expect(await screen.findByText('Tema congelado')).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: /Generar brief/ }))
+    expect(mutate).toHaveBeenCalledWith({
+      opportunity_id: 'opp_frozen',
+      ...DEFAULT_BRIEF_OPTIONS,
+      week_pick_id: 42,
+    })
   })
 
   it('asks to close when the close button is pressed', async () => {

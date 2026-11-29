@@ -27,7 +27,7 @@ from app.schemas.editorial import (
     SavedBrief,
     SavedBriefSummary,
 )
-from app.services import editorial, user_briefs
+from app.services import editorial, user_briefs, week
 
 router = APIRouter(prefix="/editorial", tags=["editorial"])
 
@@ -86,6 +86,23 @@ async def admit_brief(
         yield
 
 
+# Los temas de la semana se congelan con su ejecución y los ids cambian entre ejecuciones: el
+# brief de un tema de la semana se escribe con la suya, como hace el calendario.
+async def _week_pick_run(
+    session: AsyncSession, body: BriefCreate, access: WorkspaceAccess | None
+) -> int | None:
+    if body.week_pick_id is None:
+        return None
+    run_id = None
+    if access is not None:
+        run_id = await week.pick_run_id(
+            session, access.workspace.id, body.week_pick_id, body.opportunity_id
+        )
+    if run_id is None:
+        raise editorial.OpportunityNotFound("Oportunidad no encontrada")
+    return run_id
+
+
 @router.post(
     "/brief",
     response_model=EditorialBrief,
@@ -119,14 +136,18 @@ async def create_brief(
     # Sin la fila del workspace (deploy sin seed) tampoco hay equipo: el brief sale sin guardar.
     editor = access.user if access and access.can_edit else None
     try:
+        run_id = await _week_pick_run(session, body, access)
         return await user_briefs.create_brief(
             session,
-            BriefRequest.model_validate(body.model_dump(exclude={"parent_brief_id"})),
+            BriefRequest.model_validate(
+                body.model_dump(exclude={"parent_brief_id", "week_pick_id"})
+            ),
             workspace_id=access.workspace.id if access and editor else None,
             created_by=editor.user_id if editor else None,
             parent_brief_id=body.parent_brief_id,
             briefer=briefer,
             now=datetime.now(UTC),
+            run_id=run_id,
         )
     except editorial.BriefError as e:
         raise HTTPException(ERROR_STATUS[type(e)], str(e)) from e

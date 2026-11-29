@@ -94,6 +94,10 @@ class BriefCreate(BriefRequest):
         default=None,
         description="Brief del usuario del que se regenera: la nueva versión va a su cadena",
     )
+    week_pick_id: int | None = Field(
+        default=None,
+        description="Tema de Esta semana: el brief se escribe con la ejecución en que se congeló",
+    )
 
 
 class SavedBriefSummary(BaseModel):

@@ -151,6 +151,9 @@ function requestedPaths(fetchMock: ReturnType<typeof stubApi>): string[] {
   )
 }
 
+// `/create` sin tema ni brief lleva a la semana (D1): la lista se ve junto al estudio de un tema.
+const WITH_TOPIC = '/create?opportunity=opp_001'
+
 async function renderCreateAt(url: string) {
   const [{ default: CreateView }, { QueryClient, VueQueryPlugin }] = await Promise.all([
     import('../CreateView.vue'),
@@ -162,6 +165,7 @@ async function renderCreateAt(url: string) {
       { path: '/', name: 'discover', component: Blank },
       { path: '/explore/:id', name: 'dossier', component: Blank },
       { path: '/create', name: 'create', component: CreateView },
+      { path: '/semana', name: 'week', component: Blank },
       { path: '/login', name: 'login', component: Blank },
     ],
   })
@@ -191,7 +195,7 @@ describe('CreateView · Briefs del equipo', () => {
   it('lists the team briefs to a visitor without session, with no delete button', async () => {
     const fetchMock = stubApi({ savedBriefs: [SUMMARY], role: null })
 
-    await renderCreateAt('/create')
+    await renderCreateAt(WITH_TOPIC)
 
     expect(await screen.findByRole('heading', { name: 'Briefs del equipo' })).toBeTruthy()
     expect(await screen.findByRole('link', { name: /Evaluación de agentes de IA/ })).toBeTruthy()
@@ -222,7 +226,7 @@ describe('CreateView · Briefs del equipo', () => {
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', '')
     stubApi({ savedBriefs: [SUMMARY], role: null })
 
-    await renderCreateAt('/create')
+    await renderCreateAt(WITH_TOPIC)
 
     expect(await screen.findByRole('link', { name: /Evaluación de agentes de IA/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Borrar el brief/ })).toBeNull()
@@ -235,7 +239,7 @@ describe('CreateView · Briefs del equipo', () => {
 
     it('lists the saved briefs and opens one, keeping it in the URL', async () => {
       stubApi({ savedBriefs: [SUMMARY] })
-      const router = await renderCreateAt('/create')
+      const router = await renderCreateAt(WITH_TOPIC)
 
       const item = await screen.findByRole('link', { name: /Evaluación de agentes de IA/ })
       expect(item.textContent).toContain('Carrusel · LinkedIn · 17/10')
@@ -263,7 +267,7 @@ describe('CreateView · Briefs del equipo', () => {
     it('shows the version count only for chains with two or more versions', async () => {
       const single = { ...SUMMARY, id: 20, root_id: 20, version: 1, version_count: 1 }
       stubApi({ savedBriefs: [SUMMARY, { ...single, topic: 'Agentes en banca' }] })
-      await renderCreateAt('/create')
+      await renderCreateAt(WITH_TOPIC)
 
       const chain = await screen.findByRole('link', { name: /Evaluación de agentes de IA/ })
       const lone = screen.getByRole('link', { name: /Agentes en banca/ })
@@ -324,7 +328,7 @@ describe('CreateView · Briefs del equipo', () => {
     it('says there are no briefs yet when the list is empty', async () => {
       stubApi({ savedBriefs: [] })
 
-      await renderCreateAt('/create')
+      await renderCreateAt(WITH_TOPIC)
 
       expect(await screen.findByText('Todavía no hay briefs del equipo.')).toBeTruthy()
     })

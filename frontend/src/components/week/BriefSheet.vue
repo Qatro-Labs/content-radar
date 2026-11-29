@@ -24,9 +24,15 @@ import { SAVED_BRIEF_PARAM, savedBriefNote } from '@/lib/savedBriefs'
 import { RouteName } from '@/router'
 import type { components } from '@/types/api'
 
-type BriefRequest = components['schemas']['BriefRequest']
+type BriefCreate = components['schemas']['BriefCreate']
+type WeekPick = components['schemas']['WeekPick']
 
-const { opportunityId } = defineProps<{ opportunityId: string }>()
+const { opportunityId, pick = null } = defineProps<{
+  opportunityId: string
+  // Un tema de la semana se congeló con su ejecución y los ids cambian entre ejecuciones: se lee de
+  // su copia y el brief se escribe con su ejecución (`week_pick_id`), como en el calendario.
+  pick?: WeekPick | null
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const router = useRouter()
@@ -35,16 +41,24 @@ const opportunityQuery = useOpportunity(() => opportunityId)
 const evidenceQuery = useOpportunityEvidence(() => opportunityId)
 const brief = useBrief()
 
-const opportunity = computed(() => opportunityQuery.data.value ?? null)
-const evidence = computed(() => ({
-  data: evidenceQuery.data.value,
-  isPending: evidenceQuery.isPending.value,
-  isError: evidenceQuery.isError.value,
-}))
+const opportunity = computed(() => pick?.opportunity ?? opportunityQuery.data.value ?? null)
+const evidence = computed(() =>
+  pick
+    ? { data: pick.evidence, isPending: false, isError: false }
+    : {
+        data: evidenceQuery.data.value,
+        isPending: evidenceQuery.isPending.value,
+        isError: evidenceQuery.isError.value,
+      },
+)
 
 // En el panel las opciones no van a la URL: la URL solo dice qué tema está abierto (D1).
 const options = ref<BriefOptions>({ ...DEFAULT_BRIEF_OPTIONS })
-const request = computed<BriefRequest>(() => ({ opportunity_id: opportunityId, ...options.value }))
+const request = computed<BriefCreate>(() => ({
+  opportunity_id: opportunityId,
+  ...options.value,
+  ...(pick ? { week_pick_id: pick.id } : {}),
+}))
 
 // Mismo comportamiento que el estudio (CreateStudio): con otras opciones vuelve la frase, y Rad
 // solo aparece si la espera pasa del umbral (DESIGN.md §7).
@@ -55,9 +69,10 @@ const showsResult = computed(() => hasCurrentBrief.value && !editing.value)
 const showsError = computed(() => brief.isError.value && isCurrent.value)
 const savedNote = computed(() => (brief.data.value ? savedBriefNote(brief.data.value) : null))
 const savedId = computed(() => brief.data.value?.id ?? null)
-// Un brief guardado se reabre por su id; sin sesión no se guarda, y las cuatro opciones lo abren en
-// el estudio desde la caché, sin volver a gastar LLM.
+// Un brief guardado se reabre por su id. Sin guardar, las cuatro opciones lo abren en el estudio
+// desde la caché; un tema de la semana sin guardar se reabre en este panel (la URL de la página).
 const studioLink = computed(() => {
+  if (savedId.value === null && pick) return null
   const query =
     savedId.value === null
       ? serializeBriefQuery(request.value)

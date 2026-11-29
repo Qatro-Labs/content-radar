@@ -6,7 +6,7 @@ import { useAuth } from '@/composables/useAuth'
 import { api, type Schemas } from './client'
 import { USING_FIXTURES } from './opportunities'
 
-type BriefRequest = Schemas['BriefRequest']
+type BriefRequest = Schemas['BriefCreate']
 type EditorialBrief = Schemas['EditorialBrief']
 type SavedBrief = Schemas['SavedBrief']
 type SavedBriefSummary = Schemas['SavedBriefSummary']

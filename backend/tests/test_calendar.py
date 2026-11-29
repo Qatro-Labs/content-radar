@@ -331,3 +331,47 @@ async def test_a_brief_stuck_for_minutes_shows_as_interrupted_and_can_be_retried
 
     assert shown["brief_error"] == "El brief se interrumpió; inténtalo de nuevo"
     assert response.status_code == 200 and response.json()["status"] == "brief_ready"
+
+
+BRIEF = "/api/v1/editorial/brief"
+
+
+def week_brief_body(pick: dict, **extra) -> dict:
+    return {
+        "opportunity_id": pick["opportunity"]["id"],
+        "platform": "linkedin",
+        "goal": "educate",
+        "format": "post",
+        "week_pick_id": pick["id"],
+        **extra,
+    }
+
+
+async def test_week_brief_uses_the_run_of_the_pick(session, client, workspace):
+    pick = (await week_with_brief_topic(session, client))["picks"][0]
+    await add_run(session, fixture_results()[3:], finished_at=datetime(2026, 12, 1))
+
+    response = await client.post(BRIEF, json=week_brief_body(pick), headers=MEMBER)
+
+    assert response.status_code == 200
+    assert response.json()["opportunity_id"] == pick["opportunity"]["id"]
+
+
+async def test_week_brief_without_the_pick_id_uses_the_served_run(session, client, workspace):
+    pick = (await week_with_brief_topic(session, client))["picks"][0]
+    await add_run(session, fixture_results()[3:], finished_at=datetime(2026, 12, 1))
+    body = week_brief_body(pick)
+    del body["week_pick_id"]
+
+    response = await client.post(BRIEF, json=body, headers=MEMBER)
+
+    assert response.status_code == 404
+
+
+async def test_week_brief_with_a_pick_of_another_topic_is_404(session, client, workspace):
+    picks = (await week_with_brief_topic(session, client))["picks"]
+
+    body = week_brief_body(picks[0], week_pick_id=picks[1]["id"])
+    response = await client.post(BRIEF, json=body, headers=MEMBER)
+
+    assert response.status_code == 404

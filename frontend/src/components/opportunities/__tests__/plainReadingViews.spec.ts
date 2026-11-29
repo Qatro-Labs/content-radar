@@ -73,6 +73,8 @@ describe('week card', () => {
   it('reads the measured why-now instead of the long explanation', () => {
     renderWeek(topic())
     expect(screen.queryByText(WHY)).toBeNull()
-    expect(document.body.textContent).toContain('crece +50\u00a0% frente a los 3 días anteriores')
+    expect(document.body.textContent).toContain(
+      'sube +50\u00a0% frente a los 3 días anteriores, sin crecimiento demostrado',
+    )
   })
 })

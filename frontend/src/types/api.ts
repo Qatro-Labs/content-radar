@@ -554,6 +554,11 @@ export interface components {
        * @description Brief del usuario del que se regenera: la nueva versión va a su cadena
        */
       parent_brief_id?: number | null
+      /**
+       * Week Pick Id
+       * @description Tema de Esta semana: el brief se escribe con la ejecución en que se congeló
+       */
+      week_pick_id?: number | null
     }
     /**
      * BriefFormat

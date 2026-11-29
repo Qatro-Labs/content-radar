@@ -227,3 +227,16 @@ async def current_week(
         total_topics=len(run.items),
         can_edit=can_edit,
     )
+
+
+async def pick_run_id(
+    session: AsyncSession, workspace_id: int, pick_id: int, opportunity_id: str
+) -> int | None:
+    """Ejecución del tema congelado; None si el pick no es de este workspace o de este tema."""
+    return await session.scalar(
+        select(WeeklyPickRecord.run_id).where(
+            WeeklyPickRecord.id == pick_id,
+            WeeklyPickRecord.workspace_id == workspace_id,
+            WeeklyPickRecord.opportunity_id == opportunity_id,
+        )
+    )

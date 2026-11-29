@@ -26,6 +26,10 @@ const briefTopicId = computed(() => {
   return typeof value === 'string' && value ? value : null
 })
 
+const briefPick = computed(
+  () => view.value?.picks.find((p) => p.opportunity.id === briefTopicId.value) ?? null,
+)
+
 function openBrief(id: string) {
   void router.push({ query: { ...route.query, [WEEK_BRIEF_PARAM]: id } })
 }
@@ -150,6 +154,7 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
       v-if="briefTopicId"
       :key="briefTopicId"
       :opportunity-id="briefTopicId"
+      :pick="briefPick"
       @close="closeBrief"
     />
   </div>
