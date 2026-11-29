@@ -70,11 +70,16 @@ describe.each(Object.entries(VIEWS))('%s', (_, show) => {
 })
 
 describe('week card', () => {
-  it('names the topic in its heading so three cards can be told apart', () => {
+  // Propuesta A (29/11): el tema es el titular, porque la acción se repite de una tarjeta a otra.
+  it('uses the topic as its heading so three cards can be told apart', () => {
     renderWeek(topic())
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
-      `${UNPROVEN}: ${topic().topic}`,
-    )
+    expect(screen.getByRole('heading', { level: 2 }).textContent?.trim()).toBe(topic().topic)
+  })
+
+  it('says «publish now» once, in the sentence, without a chip repeating it', () => {
+    renderWeek(topic())
+    expect(screen.getByText(UNPROVEN)).toBeTruthy()
+    expect(screen.queryByText('Publicar ya')).toBeNull()
   })
 
   it('reads the measured why-now instead of the long explanation', () => {

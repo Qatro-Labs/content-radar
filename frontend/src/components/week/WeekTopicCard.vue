@@ -9,7 +9,6 @@ import {
 } from '@/components/dossier/dossierClasses'
 import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
 import PostIdeaBox from '@/components/opportunities/PostIdeaBox.vue'
-import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
 import CollapsePanel from '@/components/ui-states/CollapsePanel.vue'
 import { isDescending } from '@/lib/lifecycle'
 import { actionSentence, postIdea, whyNowLine } from '@/lib/plainReading'
@@ -39,6 +38,7 @@ const isEvidenceOpen = ref(false)
 const opportunity = computed(() => pick.opportunity)
 const evidenceId = computed(() => `week-evidence-${pick.id}`)
 const action = computed(() => actionSentence(opportunity.value))
+const isPublishNow = computed(() => opportunity.value.recommendation === 'publish_now')
 const whyNow = computed(() => whyNowLine(opportunity.value))
 const idea = computed(() => postIdea(opportunity.value))
 // Mientras se escribe un brief no se elige otro día: la API atiende uno a la vez.
@@ -56,27 +56,37 @@ function choose(day: Weekday) {
       <span class="w-9 font-display text-[40px] leading-none font-bold">{{ pick.position }}</span>
 
       <div class="flex min-w-0 flex-[999_1_420px] flex-col gap-1.5">
+        <!-- Propuesta A (29/11): el tema es el titular, porque la acción se repite de una
+             tarjeta a otra. La acción va debajo como un marcador: lima solo en «Publicar ya»
+             (DESIGN.md §2, el lima es relleno bajo tinta), y por eso ya no lleva chip.
+             «Por qué importa» completo vive en el expediente. -->
+        <h2
+          class="font-display text-[26px] leading-[1.12] font-semibold tracking-[-0.02em] text-balance"
+        >
+          <RouterLink :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }">
+            {{ opportunity.topic }}
+          </RouterLink>
+        </h2>
+        <!-- `-ml-1.5`: el marcador sobresale para que su texto quede alineado con el titular. -->
+        <p class="mt-0.5 -ml-1.5 text-base leading-[1.6] font-semibold">
+          <span
+            :class="
+              cn(
+                'rounded-[4px] px-1.5 py-0.5 box-decoration-clone',
+                isPublishNow ? 'bg-signal text-signal-foreground' : 'bg-muted text-foreground',
+              )
+            "
+            >{{ action }}</span
+          >
+        </p>
         <div class="flex flex-wrap items-center gap-2">
-          <RecommendationChip :recommendation="opportunity.recommendation" size="sm" />
           <LifecycleChip
             :lifecycle="opportunity.lifecycle"
             :descending="isDescending(opportunity)"
           />
         </div>
-        <!-- B3: primero qué hacer; el tema y lo medido debajo. «Por qué importa» completo vive
-             en el expediente. El tema va oculto en el encabezado para que, al navegar por
-             encabezados, las tres tarjetas no se lean iguales. -->
-        <h2 class="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">
-          <span>{{ action }}</span
-          ><span class="sr-only">: {{ opportunity.topic }}</span>
-        </h2>
-        <RouterLink
-          :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }"
-          class="text-[17px] font-semibold"
-        >
-          {{ opportunity.topic }}
-        </RouterLink>
-        <p v-if="whyNow" class="text-[15px] text-ink-read">{{ whyNow }}</p>
+        <!-- La línea de datos empieza en minúscula porque también se usa a media frase. -->
+        <p v-if="whyNow" class="text-[15px] text-ink-read first-letter:uppercase">{{ whyNow }}</p>
         <PostIdeaBox v-if="idea" :idea="idea" class="mt-1" />
       </div>
 
