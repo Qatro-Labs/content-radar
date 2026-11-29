@@ -72,7 +72,7 @@ function week({ canEdit = true, mondayEntry = null }: WeekStub): Schemas['WeekVi
       {
         id: 1,
         position: 1,
-        opportunity: { ...first, why_it_matters: MARKUP },
+        opportunity: { ...first, post_idea: MARKUP },
         evidence: [],
         entry_id: mondayEntry?.id ?? null,
       },
@@ -159,7 +159,7 @@ describe('WeekView', () => {
     const fetchMock = stubApi({}, () => new Promise((resolve) => (finish = resolve)))
     await renderWeek()
 
-    const card = (await screen.findByRole('heading', { name: second.topic })).closest('article')!
+    const card = (await screen.findByRole('link', { name: second.topic })).closest('article')!
     await fireEvent.click(within(card as HTMLElement).getByRole('button', { name: '+ Calendario' }))
     await fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Mié 2' }))
 
@@ -174,7 +174,7 @@ describe('WeekView', () => {
     stubApi({ mondayEntry: entry({}) })
     await renderWeek()
 
-    const card = (await screen.findByRole('heading', { name: second.topic })).closest('article')!
+    const card = (await screen.findByRole('link', { name: second.topic })).closest('article')!
     await fireEvent.click(within(card as HTMLElement).getByRole('button', { name: '+ Calendario' }))
 
     const monday = within(card as HTMLElement).getByRole('button', { name: 'Lun 30' })
@@ -205,7 +205,7 @@ describe('WeekView', () => {
     )
   })
 
-  it('markup in the reason is shown as text', async () => {
+  it('markup in the post idea is shown as text', async () => {
     stubApi({})
     await renderWeek()
 

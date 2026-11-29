@@ -3,10 +3,12 @@ import { ChevronLeft } from '@lucide/vue'
 import { computed } from 'vue'
 
 import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
+import PostIdeaBox from '@/components/opportunities/PostIdeaBox.vue'
 import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
 import { dossierStatusLine } from '@/lib/dossierView'
 import { recommendationReasonText } from '@/lib/opportunityFormat'
 import { isDescending } from '@/lib/lifecycle'
+import { actionSentence, postIdea } from '@/lib/plainReading'
 import { RouteName } from '@/router'
 import type { components } from '@/types/api'
 
@@ -16,6 +18,8 @@ const { opportunity } = defineProps<{ opportunity: components['schemas']['Opport
 
 const statusLine = computed(() => dossierStatusLine(opportunity))
 const reason = computed(() => recommendationReasonText(opportunity))
+const action = computed(() => actionSentence(opportunity))
+const idea = computed(() => postIdea(opportunity))
 </script>
 
 <template>
@@ -40,9 +44,12 @@ const reason = computed(() => recommendationReasonText(opportunity))
     </h1>
     <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
       <RecommendationChip :recommendation="opportunity.recommendation" />
-      <!-- Ejecuciones anteriores a #23 no traen la regla: sin texto, no "no disponible". -->
-      <p v-if="reason" class="text-[17px] text-ink-read">{{ reason }}</p>
+      <p class="text-[17px] font-semibold">{{ action }}</p>
     </div>
+    <!-- El motivo exacto queda para quien lo quiera. Ejecuciones anteriores a #23 no traen la
+         regla: sin texto, no "no disponible". -->
+    <p v-if="reason" class="max-w-[860px] text-[15px] text-label">{{ reason }}</p>
+    <PostIdeaBox v-if="idea" :idea="idea" class="max-w-[860px]" />
     <p class="text-[15px] text-label">{{ statusLine }}</p>
   </div>
 </template>

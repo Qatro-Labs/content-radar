@@ -8,11 +8,13 @@ import {
   SECONDARY_BUTTON_CLASS,
 } from '@/components/dossier/dossierClasses'
 import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
+import PostIdeaBox from '@/components/opportunities/PostIdeaBox.vue'
 import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
 import { isDescending } from '@/lib/lifecycle'
+import { actionSentence, postIdea, whyNowLine } from '@/lib/plainReading'
 import { SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
 import { cn } from '@/lib/utils'
-import { evidenceLine, scheduledLabel, topicFigures } from '@/lib/weekView'
+import { evidenceLine, scheduledLabel } from '@/lib/weekView'
 import { RouteName } from '@/router'
 
 import DayPicker from './DayPicker.vue'
@@ -35,6 +37,9 @@ const isPickerOpen = ref(false)
 const isEvidenceOpen = ref(false)
 const opportunity = computed(() => pick.opportunity)
 const evidenceId = computed(() => `week-evidence-${pick.id}`)
+const action = computed(() => actionSentence(opportunity.value))
+const whyNow = computed(() => whyNowLine(opportunity.value))
+const idea = computed(() => postIdea(opportunity.value))
 // Mientras se escribe un brief no se elige otro día: la API atiende uno a la vez.
 const isScheduling = computed(() => busyDays.length > 0)
 
@@ -57,13 +62,19 @@ function choose(day: Weekday) {
             :descending="isDescending(opportunity)"
           />
         </div>
-        <h2 class="text-[22px] font-semibold tracking-[-0.01em]">
-          <RouterLink :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }">
-            {{ opportunity.topic }}
-          </RouterLink>
+        <!-- B3: primero qué hacer; el tema y lo medido debajo. «Por qué importa» completo vive
+             en el expediente. -->
+        <h2 class="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">
+          {{ action }}
         </h2>
-        <p class="line-clamp-2 text-[15px] text-ink-read">{{ opportunity.why_it_matters }}</p>
-        <p class="text-sm text-muted-foreground">{{ topicFigures(opportunity) }}</p>
+        <RouterLink
+          :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }"
+          class="text-[17px] font-semibold"
+        >
+          {{ opportunity.topic }}
+        </RouterLink>
+        <p v-if="whyNow" class="text-[15px] text-ink-read">{{ whyNow }}</p>
+        <PostIdeaBox v-if="idea" :idea="idea" class="mt-1" />
       </div>
 
       <div class="flex flex-[1_1_200px] flex-col items-stretch gap-2">
