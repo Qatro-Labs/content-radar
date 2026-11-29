@@ -8,6 +8,7 @@ import {
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from '@/components/dossier/dossierClasses'
+import CollapsePanel from '@/components/ui-states/CollapsePanel.vue'
 import { BRIEF_FORMAT_LABEL, BRIEF_PLATFORM_LABEL } from '@/lib/briefView'
 import { calendarWeekTitle, rowDateLabel, rowsSummary, statusLabel } from '@/lib/calendarView'
 import { SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
@@ -97,52 +98,56 @@ function rowKey(row: Schemas['CalendarRow']): string {
           </span>
           <ChevronDown
             v-if="row.entry"
-            class="hidden size-4 transition-transform duration-150 sm:block"
+            class="hidden size-4 transition-transform duration-200 ease-out motion-reduce:transition-none sm:block"
             :class="{ 'rotate-180': openEntryId === row.entry.id }"
             aria-hidden="true"
           />
         </component>
 
-        <div
-          v-if="row.entry && openEntryId === row.entry.id"
-          class="mx-2 mb-2 flex flex-col gap-3 rounded-tile bg-muted px-4 py-3.5"
-        >
-          <div class="flex flex-col gap-1">
-            <span class="text-[13px] font-semibold text-ink-soft">Ángulo</span>
-            <p class="text-[15px]">{{ row.entry.angle ?? 'El brief aún no tiene ángulo.' }}</p>
+        <CollapsePanel :open="row.entry !== null && openEntryId === row.entry.id">
+          <div
+            v-if="row.entry"
+            class="mx-2 mb-2 flex flex-col gap-3 rounded-tile bg-muted px-4 py-3.5"
+          >
+            <div class="flex flex-col gap-1">
+              <span class="text-[13px] font-semibold text-ink-soft">Ángulo</span>
+              <p class="text-[15px]">{{ row.entry.angle ?? 'El brief aún no tiene ángulo.' }}</p>
+            </div>
+            <div v-if="row.entry.hook" class="flex flex-col gap-1">
+              <span class="text-[13px] font-semibold text-ink-soft">Gancho</span>
+              <p class="text-[15px]">{{ row.entry.hook }}</p>
+            </div>
+            <p v-if="row.entry.brief_error" class="text-sm text-destructive">
+              {{ row.entry.brief_error }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <RouterLink
+                v-if="row.entry.brief_id !== null"
+                :to="{
+                  name: RouteName.Create,
+                  query: { [SAVED_BRIEF_PARAM]: String(row.entry.brief_id) },
+                }"
+                :class="PRIMARY_BUTTON_CLASS"
+              >
+                Abrir brief
+              </RouterLink>
+              <button
+                v-if="canEdit && row.entry.status !== 'brief_pending'"
+                type="button"
+                :class="SECONDARY_BUTTON_CLASS"
+                class="bg-card"
+                :disabled="savingEntryId === row.entry.id"
+                @click="emit('setPublished', row.entry.id, row.entry.status !== 'published')"
+              >
+                {{
+                  row.entry.status === 'published'
+                    ? 'Marcar como pendiente'
+                    : 'Marcar como publicada'
+                }}
+              </button>
+            </div>
           </div>
-          <div v-if="row.entry.hook" class="flex flex-col gap-1">
-            <span class="text-[13px] font-semibold text-ink-soft">Gancho</span>
-            <p class="text-[15px]">{{ row.entry.hook }}</p>
-          </div>
-          <p v-if="row.entry.brief_error" class="text-sm text-destructive">
-            {{ row.entry.brief_error }}
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <RouterLink
-              v-if="row.entry.brief_id !== null"
-              :to="{
-                name: RouteName.Create,
-                query: { [SAVED_BRIEF_PARAM]: String(row.entry.brief_id) },
-              }"
-              :class="PRIMARY_BUTTON_CLASS"
-            >
-              Abrir brief
-            </RouterLink>
-            <button
-              v-if="canEdit && row.entry.status !== 'brief_pending'"
-              type="button"
-              :class="SECONDARY_BUTTON_CLASS"
-              class="bg-card"
-              :disabled="savingEntryId === row.entry.id"
-              @click="emit('setPublished', row.entry.id, row.entry.status !== 'published')"
-            >
-              {{
-                row.entry.status === 'published' ? 'Marcar como pendiente' : 'Marcar como publicada'
-              }}
-            </button>
-          </div>
-        </div>
+        </CollapsePanel>
       </li>
     </ul>
   </section>

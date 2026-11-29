@@ -12,6 +12,7 @@ import { useAgentPeek } from '@/composables/useAgentPeek'
 import { useRadarAgent } from '@/composables/useRadarAgent'
 import { useRadIdleLife } from '@/composables/useRadIdleLife'
 import { useRadMorph } from '@/composables/useRadMorph'
+import { PAGE_ENTER_CLASS } from '@/lib/motion'
 import { RouteName } from '@/router/routeNames'
 
 const agent = useRadarAgent()
@@ -86,7 +87,11 @@ const mark = computed<RadMarkState>(() => {
   >
     <AppHeader v-if="!isLoginPage" />
     <main class="flex-1" :class="[bottomSpace, { 'lg:min-h-0': fitsViewport }]">
-      <RouterView />
+      <!-- La clase va en la raíz de la vista y no en un <Transition>: así la vista anterior se va
+           en el mismo instante y nunca conviven dos páginas. -->
+      <RouterView v-slot="{ Component, route: current }">
+        <component :is="Component" :key="current.name" :class="PAGE_ENTER_CLASS" />
+      </RouterView>
     </main>
     <!-- Reducir la barra: el ojo de Rad sale volando de ella hasta la esquina; abrirla, vuelve
          (useRadMorph, DESIGN.md §4). -->

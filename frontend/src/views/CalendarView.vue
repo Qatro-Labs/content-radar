@@ -1,23 +1,47 @@
 <script setup lang="ts">
 import { Download } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { Schemas } from '@/api/client'
 import { calendarExportUrl, useCalendar, useMarkPublished } from '@/api/calendar'
 import { canEdit, useWorkspace } from '@/api/workspace'
 import CalendarTable from '@/components/calendar/CalendarTable.vue'
-import { SECONDARY_ON_CANVAS_CLASS } from '@/components/dossier/dossierClasses'
+import {
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_ON_CANVAS_CLASS,
+} from '@/components/dossier/dossierClasses'
 import ViewHeader from '@/components/layout/ViewHeader.vue'
+import RadEmptyState from '@/components/ui-states/RadEmptyState.vue'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
+import { useSlidingPill } from '@/composables/useSlidingPill'
 import { CALENDAR_TAB_PARAM, CALENDAR_TABS, parseCalendarTab } from '@/lib/calendarView'
+import { LIST_ENTER_CLASS, staggerDelay } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { RouteName } from '@/router'
 
-const EMPTY_TEXT: Record<Schemas['CalendarTab'], string> = {
-  upcoming: 'No hay nada programado desde hoy.',
-  published: 'Todavía no marcaste ninguna pieza como publicada.',
-  all: 'El calendario está vacío.',
+interface EmptyGuide {
+  title: string
+  text: string
+  steps: readonly string[]
+}
+
+const PLAN_GUIDE = {
+  text: 'Ponle día a un tema y aparecerá aquí con su brief.',
+  steps: ['Abre Esta semana', 'Elige el día de un tema', 'Su brief queda listo aquí'],
+}
+const EMPTY_GUIDE: Record<Schemas['CalendarTab'], EmptyGuide> = {
+  upcoming: { title: 'No hay nada programado desde hoy', ...PLAN_GUIDE },
+  published: {
+    title: 'Todavía no marcaste ninguna pieza como publicada',
+    text: 'Así sabrás qué salió y qué sigue pendiente.',
+    steps: [
+      'Abre una fila en Próximas',
+      'Pulsa «Marcar como publicada»',
+      'La pieza pasa a esta lista',
+    ],
+  },
+  all: { title: 'El calendario está vacío', ...PLAN_GUIDE },
 }
 
 const route = useRoute()
@@ -31,6 +55,14 @@ const savingEntryId = computed(() =>
   markPublished.isPending.value ? (markPublished.variables.value?.entryId ?? null) : null,
 )
 const weeks = computed(() => calendarQuery.data.value?.weeks ?? [])
+const guide = computed(() => EMPTY_GUIDE[tab.value])
+
+const { pillStyle } = useSlidingPill({
+  group: useTemplateRef<HTMLElement>('tabs'),
+  pill: useTemplateRef<HTMLElement>('pill'),
+  activeSelector: '[aria-pressed="true"]',
+  active: tab,
+})
 
 function selectTab(next: Schemas['CalendarTab']) {
   router.replace({ query: { ...route.query, [CALENDAR_TAB_PARAM]: next } })
@@ -48,7 +80,18 @@ function setPublished(entryId: number, published: boolean) {
     </ViewHeader>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex gap-1 rounded-[12px] bg-card p-1" role="group" aria-label="Qué mostrar">
+      <div
+        ref="tabs"
+        class="relative flex gap-1 rounded-[12px] bg-card p-1"
+        role="group"
+        aria-label="Qué mostrar"
+      >
+        <span
+          ref="pill"
+          aria-hidden="true"
+          class="absolute origin-top-left rounded-[9px] bg-foreground"
+          :style="pillStyle"
+        />
         <button
           v-for="option in CALENDAR_TABS"
           :key="option.tab"
@@ -56,8 +99,8 @@ function setPublished(entryId: number, published: boolean) {
           :aria-pressed="tab === option.tab"
           :class="
             cn(
-              'min-h-10 rounded-[9px] px-4 text-sm font-semibold transition-colors duration-150 ease-out',
-              tab === option.tab ? 'bg-foreground text-background' : 'text-ink-soft hover:bg-muted',
+              'relative min-h-10 rounded-[9px] px-4 text-sm font-semibold transition-colors duration-150 ease-out',
+              tab === option.tab ? 'text-background' : 'text-ink-soft hover:bg-muted',
             )
           "
           @click="selectTab(option.tab)"
@@ -91,16 +134,33 @@ function setPublished(entryId: number, published: boolean) {
         Reintentar
       </button>
     </div>
-    <p v-else-if="weeks.length === 0" class="text-[15px] text-ink-soft">
-      {{ EMPTY_TEXT[tab] }}
-      <RouterLink :to="{ name: RouteName.Week }" class="font-semibold text-foreground">
-        Planear esta semana
-      </RouterLink>
-    </p>
+    <RadEmptyState
+      v-else-if="weeks.length === 0"
+      :key="tab"
+      :title="guide.title"
+      :steps="guide.steps"
+    >
+      {{ guide.text }}
+      <template #action>
+        <button
+          v-if="tab === 'published'"
+          type="button"
+          :class="PRIMARY_BUTTON_CLASS"
+          @click="selectTab('upcoming')"
+        >
+          Ver próximas
+        </button>
+        <RouterLink v-else :to="{ name: RouteName.Week }" :class="PRIMARY_BUTTON_CLASS">
+          Planear esta semana
+        </RouterLink>
+      </template>
+    </RadEmptyState>
     <CalendarTable
-      v-for="week in weeks"
+      v-for="(week, index) in weeks"
       v-else
       :key="week.week_start"
+      :class="LIST_ENTER_CLASS"
+      :style="{ animationDelay: staggerDelay(index) }"
       :week="week"
       :can-edit="isMember"
       :saving-entry-id="savingEntryId"

@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { USING_FIXTURES } from '@/api/opportunities'
+import { useSlidingPill } from '@/composables/useSlidingPill'
 import { HELP } from '@/lib/helpText'
 import { currentNavEntry, NAV_SHORTCUTS, NAV_VIEWS } from '@/lib/navigation'
 import { centeredScrollLeft, edgeFades } from '@/lib/navScroll'
@@ -45,6 +46,13 @@ watch(
 )
 useResizeObserver(nav, updateFades)
 
+const { pillStyle } = useSlidingPill({
+  group: nav,
+  pill: useTemplateRef<HTMLElement>('pill'),
+  activeSelector: '[aria-current="page"]',
+  active: () => route.name,
+})
+
 const navMask = computed(() => {
   const { start, end } = fades.value
   if (!start && !end) return undefined
@@ -75,12 +83,18 @@ const navMask = computed(() => {
       :style="navMask"
       @scroll.passive="updateFades"
     >
+      <span
+        ref="pill"
+        aria-hidden="true"
+        class="absolute origin-top-left rounded-[10px] bg-card"
+        :style="pillStyle"
+      />
       <HoverHint v-for="view in NAV_VIEWS" :key="view.name" :text="view.help">
         <RouterLink
           :to="{ name: view.name }"
           :data-agent="view.agentTarget"
           :aria-current="isCurrent(view.name) ? 'page' : undefined"
-          class="flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground md:flex-none"
+          class="relative flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground md:flex-none"
         >
           <component :is="view.icon" class="size-4 shrink-0" :stroke-width="2" aria-hidden="true" />
           {{ view.label }}

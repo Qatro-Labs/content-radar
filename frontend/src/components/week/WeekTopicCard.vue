@@ -10,6 +10,7 @@ import {
 import LifecycleChip from '@/components/opportunities/LifecycleChip.vue'
 import PostIdeaBox from '@/components/opportunities/PostIdeaBox.vue'
 import RecommendationChip from '@/components/opportunities/RecommendationChip.vue'
+import CollapsePanel from '@/components/ui-states/CollapsePanel.vue'
 import { isDescending } from '@/lib/lifecycle'
 import { actionSentence, postIdea, whyNowLine } from '@/lib/plainReading'
 import { SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
@@ -120,29 +121,29 @@ function choose(day: Weekday) {
       </div>
     </div>
 
-    <DayPicker v-if="isPickerOpen" :slots="slots" :busy-days="busyDays" @pick="choose" />
+    <CollapsePanel :open="isPickerOpen">
+      <DayPicker :slots="slots" :busy-days="busyDays" @pick="choose" />
+    </CollapsePanel>
     <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
 
-    <div
-      v-if="isEvidenceOpen"
-      :id="evidenceId"
-      class="flex flex-col gap-1 border-t border-border pt-3"
-    >
-      <span class="text-[13px] font-semibold text-ink-soft">Piezas que lo respaldan</span>
-      <p v-if="pick.evidence.length === 0" class="text-sm text-muted-foreground">
-        Este tema no guardó piezas al empezar la semana.
-      </p>
-      <a
-        v-for="piece in pick.evidence"
-        :key="piece.url"
-        :href="piece.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex flex-wrap justify-between gap-2 rounded-[10px] bg-muted px-3 py-2.5 hover:bg-secondary-hover"
-      >
-        <span class="text-sm font-medium">{{ piece.title }}</span>
-        <span class="text-[13px] text-muted-foreground">{{ evidenceLine(piece) }}</span>
-      </a>
-    </div>
+    <CollapsePanel :open="isEvidenceOpen">
+      <div :id="evidenceId" class="flex flex-col gap-1 border-t border-border pt-3">
+        <span class="text-[13px] font-semibold text-ink-soft">Piezas que lo respaldan</span>
+        <p v-if="pick.evidence.length === 0" class="text-sm text-muted-foreground">
+          Este tema no guardó piezas al empezar la semana.
+        </p>
+        <a
+          v-for="piece in pick.evidence"
+          :key="piece.url"
+          :href="piece.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex flex-wrap justify-between gap-2 rounded-[10px] bg-muted px-3 py-2.5 hover:bg-secondary-hover"
+        >
+          <span class="text-sm font-medium">{{ piece.title }}</span>
+          <span class="text-[13px] text-muted-foreground">{{ evidenceLine(piece) }}</span>
+        </a>
+      </div>
+    </CollapsePanel>
   </article>
 </template>
