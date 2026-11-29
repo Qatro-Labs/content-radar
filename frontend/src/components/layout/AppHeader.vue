@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useResizeObserver } from '@vueuse/core'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { USING_FIXTURES } from '@/api/opportunities'
 import { HELP } from '@/lib/helpText'
 import { currentNavEntry, NAV_SHORTCUTS, NAV_VIEWS } from '@/lib/navigation'
+import { centeredScrollLeft, edgeFades } from '@/lib/navScroll'
 import { RouteName } from '@/router'
 
 import AuthControl from './AuthControl.vue'
@@ -16,6 +19,40 @@ const route = useRoute()
 function isCurrent(name: string): boolean {
   return currentNavEntry(route.name)?.name === name
 }
+
+// Propuesta B (28/11): en pantallas estrechas la nav se desliza en una fila, con la vista actual
+// centrada y un degradado en el borde que todavía esconde entradas. Desde 768 px cabe y no cambia.
+const FADE_WIDTH = '24px'
+const nav = useTemplateRef<HTMLElement>('nav')
+const fades = ref({ start: false, end: false })
+
+function updateFades() {
+  if (nav.value) fades.value = edgeFades(nav.value)
+}
+
+function centerCurrent() {
+  const bar = nav.value
+  const link = bar?.querySelector<HTMLElement>('[aria-current="page"]')
+  if (!bar || !link) return
+  bar.scrollLeft = centeredScrollLeft(bar, { left: link.offsetLeft, width: link.offsetWidth })
+  updateFades()
+}
+
+onMounted(centerCurrent)
+watch(
+  () => route.name,
+  () => void nextTick(centerCurrent),
+)
+useResizeObserver(nav, updateFades)
+
+const navMask = computed(() => {
+  const { start, end } = fades.value
+  if (!start && !end) return undefined
+  const edge = (faded: boolean) => (faded ? 'transparent' : '#000')
+  return {
+    maskImage: `linear-gradient(to right, ${edge(start)}, #000 ${FADE_WIDTH}, #000 calc(100% - ${FADE_WIDTH}), ${edge(end)})`,
+  }
+})
 </script>
 
 <template>
@@ -32,8 +69,11 @@ function isCurrent(name: string): boolean {
     </RouterLink>
 
     <nav
+      ref="nav"
       aria-label="Vistas"
-      class="order-4 flex w-full items-center gap-1 md:order-none md:w-auto md:shrink-0"
+      class="relative order-4 -my-0.5 flex w-full items-center gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] md:order-none md:w-auto md:shrink-0 md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      :style="navMask"
+      @scroll.passive="updateFades"
     >
       <HoverHint v-for="view in NAV_VIEWS" :key="view.name" :text="view.help">
         <RouterLink

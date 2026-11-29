@@ -7,6 +7,11 @@
    oscuro del sistema y los componentes de shadcn-vue se oscurecerían a medias. */
 @custom-variant dark (&:is(.dark *));
 
+/* Los componentes de shadcn-vue usan `data-open:` y `data-closed:`, pero Reka UI marca el estado con
+   `data-state`. Sin estas dos líneas, diálogos, popovers, menús y el panel nunca animaban (28/11). */
+@custom-variant data-open (&:where([data-state="open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+
 /* Valores de DESIGN.md §11. En shadcn, `--accent` es el hover de menús; el acento de marca es `--signal`. */
 :root {
   --background: #f2f3f5;

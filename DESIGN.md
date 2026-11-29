@@ -315,8 +315,9 @@ decidieron en los artboards E y «Rad» del canvas (plan `fe-radar-agent`).
 
 ## 6. Responsive
 
-- **< 768px:** todo a una columna (el panel de detalle baja bajo el radar; la fila bento se apila). La navegación y
-  los controles hacen wrap; la marca y el periodo quedan arriba. La barra de pregunta ocupa todo el ancho con el
+- **< 768px:** todo a una columna (el panel de detalle baja bajo el radar; la fila bento se apila). La navegación va
+  sola en una fila que se desliza con el dedo (28/11, propuesta B): la vista actual se centra y un degradado de 24px
+  en el borde avisa de que quedan entradas. Los controles hacen wrap; la marca y el periodo quedan arriba. La barra de pregunta ocupa todo el ancho con el
   gutter de 16px, y las preguntas sugeridas hacen wrap.
 - La página nunca hace scroll horizontal. El ranking sí puede, **dentro de su tarjeta** (`overflow-x: auto`, ancho
   mínimo 780px), como cualquier tabla ancha.
