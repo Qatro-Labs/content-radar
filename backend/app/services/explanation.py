@@ -111,6 +111,7 @@ def _apply(result: TopicResult, ready: _Ready) -> TopicResult:
         ready.output.limitations,
         sent_urls=ready.sent_urls,
         numbers=ready.numbers,
+        post_idea=ready.output.post_idea,
     )
 
 
@@ -166,6 +167,7 @@ def _apply_verified(
         ready.output.limitations,
         numbers=ready.numbers,
         notes=[python_note, jev_drop_note(rejected), jev_unverified_note(unverified)],
+        post_idea=ready.output.post_idea,
     )
 
 

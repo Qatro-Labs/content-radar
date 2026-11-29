@@ -33,7 +33,7 @@ from app.schemas.opportunity import (
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 PROMPT_FILE = PROMPTS_DIR / f"explain_opportunity.v{PROMPT_VERSION}.md"
 
 # Bandas del audience fit para el texto, como las muestra la UI (CLAUDE.md §7).
@@ -75,6 +75,7 @@ class Claim(BaseModel):
 class OpportunityExplanation(BaseModel):
     claims: list[Claim]
     limitations: list[str]
+    post_idea: str | None = None
 
 
 @dataclass(frozen=True)

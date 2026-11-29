@@ -25,6 +25,7 @@ from app.intelligence.explanation import (
     VERIFICATION_INCOMPLETE_NOTE,
     ClaimDraft,
     apply_explanation,
+    checked_post_idea,
     compose_explanation,
     jev_drop_note,
     jev_unverified_note,
@@ -59,6 +60,46 @@ def explained(result, claims, limitations=(), *, numbers: Set[str] = frozenset()
 
 
 # --- comprobaciones en Python -------------------------------------------------------------
+
+
+def test_post_idea_kept_when_short_and_without_new_numbers():
+    assert checked_post_idea("  3 cosas que tu equipo  espera  ", numbers={"3"}) == (
+        "3 cosas que tu equipo espera"
+    )
+
+
+def test_post_idea_dropped_with_unobserved_number():
+    assert checked_post_idea("El 70 % de las pymes ya usa agentes", numbers={"3"}) is None
+
+
+def test_post_idea_dropped_when_too_long_or_empty():
+    assert checked_post_idea("x" * 111, numbers=set()) is None
+    assert checked_post_idea("   ", numbers=set()) is None
+    assert checked_post_idea(None, numbers=set()) is None
+
+
+async def test_post_idea_is_published_only_with_published_claims(session):
+    [result, _], _ = await fitted_topics(session)
+
+    kept = compose_explanation(
+        result, [ClaimDraft(WHY, [URL])], [], numbers=set(), notes=[], post_idea="Idea de post"
+    ).opportunity
+    dropped = compose_explanation(
+        result, [], [], numbers=set(), notes=[], post_idea="Idea de post"
+    ).opportunity
+
+    assert kept.post_idea == "Idea de post"
+    assert dropped.post_idea is None
+
+
+async def test_apply_explanation_forwards_the_post_idea(session):
+    [result, _], _ = await fitted_topics(session)
+
+    o = apply_explanation(
+        result, [ClaimDraft(WHY, [URL])], [], sent_urls={URL}, numbers=set(), post_idea="Idea"
+    ).opportunity
+
+    assert o.post_idea == "Idea"
 
 
 def test_facts_carry_the_business_count_that_decides_the_latam_gap():

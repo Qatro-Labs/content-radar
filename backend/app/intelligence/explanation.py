@@ -16,6 +16,8 @@ from app.intelligence.opportunities import TopicResult
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 MAX_LIMITATIONS = 2
 MAX_LIMITATION_CHARS = 240
+# La idea es un título o gancho: más larga ya es un párrafo, no una idea que se lee de un vistazo.
+MAX_POST_IDEA_CHARS = 110
 
 EXPLANATION_FAILED_NOTE = "No se pudo redactar «por qué importa»: se muestran los datos medidos."
 NO_VALID_CLAIM_NOTE = (
@@ -45,13 +47,22 @@ def known_numbers(texts: Sequence[str]) -> set[str]:
     return set().union(*(_numbers(t) for t in texts))
 
 
-def _with_notes(result: TopicResult, why: str | None, notes: list[str]) -> TopicResult:
+def _with_notes(
+    result: TopicResult, why: str | None, notes: list[str], post_idea: str | None = None
+) -> TopicResult:
     o = result.opportunity
     kept = [n for n in o.limitations if n != EDITORIAL_PENDING_NOTE]
-    update: dict[str, object] = {"limitations": kept + notes}
+    update: dict[str, object] = {"limitations": kept + notes, "post_idea": post_idea}
     if why is not None:
         update["why_it_matters"] = why
     return replace(result, opportunity=o.model_copy(update=update))
+
+
+def checked_post_idea(text: str | None, *, numbers: Set[str]) -> str | None:
+    idea = " ".join((text or "").split())
+    if not idea or len(idea) > MAX_POST_IDEA_CHARS or not numbers_supported(idea, numbers):
+        return None
+    return idea
 
 
 def python_checked(
@@ -100,7 +111,9 @@ def compose_explanation(
     *,
     numbers: Set[str],
     notes: Sequence[str | None],
+    post_idea: str | None = None,
 ) -> TopicResult:
+    # La idea se apoya en la explicación: sin afirmaciones publicadas, tampoco hay idea.
     if not published:
         return _with_notes(result, None, [NO_VALID_CLAIM_NOTE])
     kept = [
@@ -109,7 +122,8 @@ def compose_explanation(
         if n.strip() and len(n) <= MAX_LIMITATION_CHARS and numbers_supported(n, numbers)
     ]
     why = " ".join(" ".join(c.text.split()) for c in published)
-    return _with_notes(result, why, kept + [n for n in notes if n is not None])
+    idea = checked_post_idea(post_idea, numbers=numbers)
+    return _with_notes(result, why, kept + [n for n in notes if n is not None], idea)
 
 
 def apply_explanation(
@@ -119,10 +133,13 @@ def apply_explanation(
     *,
     sent_urls: Set[str],
     numbers: Set[str],
+    post_idea: str | None = None,
 ) -> TopicResult:
     valid = python_checked(claims, sent_urls=sent_urls, numbers=numbers)
     notes = [python_drop_note(len(claims) - len(valid))]
-    return compose_explanation(result, valid, limitations, numbers=numbers, notes=notes)
+    return compose_explanation(
+        result, valid, limitations, numbers=numbers, notes=notes, post_idea=post_idea
+    )
 
 
 def mark_explanation_failed(result: TopicResult) -> TopicResult:

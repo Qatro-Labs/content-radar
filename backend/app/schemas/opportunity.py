@@ -228,6 +228,11 @@ class Opportunity(BaseModel):
     )
     why_it_matters: str
     limitations: list[str]
+    post_idea: str | None = Field(
+        default=None,
+        description="Idea de post sugerida por el LLM; None sin explicación o si no pasó las "
+        "comprobaciones",
+    )
     outlier_hooks: OutlierHooks | None = Field(
         default=None, description="None si el tema no tiene outliers con gancho clasificado"
     )
