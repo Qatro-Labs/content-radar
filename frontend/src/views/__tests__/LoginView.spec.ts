@@ -59,6 +59,12 @@ describe('LoginView', () => {
     vi.unstubAllEnvs()
   })
 
+  it('names the app Signal, without the 30X brand', async () => {
+    await renderLoginAt('/login')
+    expect(screen.getByText('Signal')).toBeTruthy()
+    expect(screen.queryByText(/30X/)).toBeNull()
+  })
+
   it('shows the error and stays on the login when the credentials are rejected', async () => {
     auth.signInWithPassword.mockResolvedValue({
       data: { session: null, user: null },

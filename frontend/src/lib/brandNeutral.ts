@@ -11,8 +11,9 @@ const REPLACEMENTS: readonly (readonly [RegExp, string])[] = [
   [/\bLa audiencia de 30X\b/g, 'Tu audiencia'],
   [/\bla audiencia de 30X\b/g, 'tu audiencia'],
   [/\blos pilares de 30X\b/g, 'los temas de tu marca'],
-  // «30X Signal» es el nombre del producto, no la marca de quien lo usa.
-  [/\b30X\b(?! Signal)/g, 'tu marca'],
+  // El producto se llama Signal: «30X Signal» pierde la marca, no se vuelve «tu marca Signal».
+  [/\b30X Signal\b/g, 'Signal'],
+  [/\b30X\b/g, 'tu marca'],
   [/\bLATAM\b/g, 'Latinoamérica'],
 ]
 
