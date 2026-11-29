@@ -10,13 +10,7 @@ import {
 import { publishingSummary, toggleDay, WEEKDAY_LABEL, WEEKDAYS } from '@/lib/brandProfile'
 import type { components } from '@/types/api'
 
-import {
-  CHIP_CLASS,
-  CHIP_ON_CLASS,
-  LABEL_CLASS,
-  READ_VALUE_CLASS,
-  SELECT_CLASS,
-} from './brandClasses'
+import { LABEL_CLASS, READ_VALUE_CLASS, SELECT_CLASS } from './brandClasses'
 
 type Schemas = components['schemas']
 type PublishingDay = Schemas['PublishingDay']
@@ -42,40 +36,80 @@ function selected(event: Event): string {
 <template>
   <div class="flex flex-col gap-2">
     <span :class="LABEL_CLASS">Días de publicación</span>
-    <ul v-if="editable" class="flex flex-col gap-2">
-      <li v-for="day in WEEKDAYS" :key="day" class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          :class="[entryOf(day) ? CHIP_ON_CLASS : CHIP_CLASS, 'w-28 justify-center']"
-          :aria-pressed="entryOf(day) !== undefined"
-          @click="days = toggleDay(days, day)"
+    <!-- Propuesta B (29/11): los siete días siempre a la vista, cada uno con su interruptor, para
+         que la lista no cambie de forma al marcar un día. -->
+    <table v-if="editable" class="w-full border-collapse text-left">
+      <thead>
+        <tr
+          class="border-b border-table-line text-[13px] font-medium text-muted-foreground max-sm:sr-only"
         >
-          {{ WEEKDAY_LABEL[day] }}
-        </button>
-        <template v-if="entryOf(day)">
-          <select
-            :class="SELECT_CLASS"
-            :aria-label="`Dónde publicas el ${WEEKDAY_LABEL[day].toLowerCase()}`"
-            :value="entryOf(day)?.channel"
-            @change="patchDay(day, { channel: selected($event) as PublishingDay['channel'] })"
+          <th scope="col" class="w-40 pb-2 font-medium">Día</th>
+          <th scope="col" class="pb-2 font-medium">Dónde</th>
+          <th scope="col" class="pb-2 pl-3 font-medium">Formato</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="day in WEEKDAYS"
+          :key="day"
+          class="border-b border-table-line last:border-b-0 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:py-2.5 sm:h-[52px]"
+        >
+          <!-- En móvil la fila se parte: el día arriba y, si publicas, los dos desplegables debajo. -->
+          <th
+            scope="row"
+            class="pr-3 text-left max-sm:pr-0"
+            :class="entryOf(day) ? 'max-sm:basis-full' : 'max-sm:flex-1'"
           >
-            <option v-for="channel in BRIEF_PLATFORMS" :key="channel" :value="channel">
-              {{ BRIEF_PLATFORM_LABEL[channel] }}
-            </option>
-          </select>
-          <select
-            :class="SELECT_CLASS"
-            :aria-label="`Formato del ${WEEKDAY_LABEL[day].toLowerCase()}`"
-            :value="entryOf(day)?.format"
-            @change="patchDay(day, { format: selected($event) as PublishingDay['format'] })"
-          >
-            <option v-for="format in BRIEF_FORMATS" :key="format" :value="format">
-              {{ BRIEF_FORMAT_LABEL[format] }}
-            </option>
-          </select>
-        </template>
-      </li>
-    </ul>
+            <label
+              class="flex cursor-pointer items-center gap-2.5 text-[15px]"
+              :class="entryOf(day) ? 'font-semibold text-foreground' : 'font-medium text-ink-soft'"
+            >
+              <input
+                type="checkbox"
+                role="switch"
+                class="peer sr-only"
+                :checked="entryOf(day) !== undefined"
+                @change="days = toggleDay(days, day)"
+              />
+              <span
+                aria-hidden="true"
+                class="relative inline-block h-[22px] w-9 shrink-0 rounded-full bg-secondary-hover transition-colors duration-150 ease-out peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 after:absolute after:top-[3px] after:left-[3px] after:size-4 after:rounded-full after:bg-card after:transition-transform after:duration-150 after:ease-out peer-checked:after:translate-x-[14px] peer-checked:after:bg-signal motion-reduce:transition-none motion-reduce:after:transition-none"
+              />
+              {{ WEEKDAY_LABEL[day] }}
+            </label>
+          </th>
+          <template v-if="entryOf(day)">
+            <td class="py-1.5 max-sm:min-w-0 max-sm:flex-1 max-sm:py-0">
+              <select
+                :class="SELECT_CLASS"
+                class="w-full"
+                :aria-label="`Dónde publicas el ${WEEKDAY_LABEL[day].toLowerCase()}`"
+                :value="entryOf(day)?.channel"
+                @change="patchDay(day, { channel: selected($event) as PublishingDay['channel'] })"
+              >
+                <option v-for="channel in BRIEF_PLATFORMS" :key="channel" :value="channel">
+                  {{ BRIEF_PLATFORM_LABEL[channel] }}
+                </option>
+              </select>
+            </td>
+            <td class="py-1.5 pl-3 max-sm:min-w-0 max-sm:flex-1 max-sm:py-0 max-sm:pl-0">
+              <select
+                :class="SELECT_CLASS"
+                class="w-full"
+                :aria-label="`Formato del ${WEEKDAY_LABEL[day].toLowerCase()}`"
+                :value="entryOf(day)?.format"
+                @change="patchDay(day, { format: selected($event) as PublishingDay['format'] })"
+              >
+                <option v-for="format in BRIEF_FORMATS" :key="format" :value="format">
+                  {{ BRIEF_FORMAT_LABEL[format] }}
+                </option>
+              </select>
+            </td>
+          </template>
+          <td v-else colspan="2" class="text-sm text-muted-foreground">No publicas</td>
+        </tr>
+      </tbody>
+    </table>
     <p v-else :class="READ_VALUE_CLASS">{{ publishingSummary(days) }}</p>
     <p
       v-if="editable && error"
