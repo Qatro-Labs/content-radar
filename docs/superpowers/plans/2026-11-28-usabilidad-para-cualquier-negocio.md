@@ -285,6 +285,6 @@ El producto pasa de «radar de IA para 30X» a «radar para tu negocio». Es el 
 ## Preguntas abiertas
 
 1. ¿Se mantiene el nombre «30X Signal» del producto para cualquier cliente, o se renombra? No bloquea ninguna etapa.
-2. Las etiquetas de la Task 3: ¿te valen «Darle tu enfoque», «Guardar para después» y «Ya está muy contado»? Bloquea la Task 3.
-3. ¿De dónde sale la «Idea de post» de la etapa 2? Bloquea el plan de la etapa 2.
-4. ¿Se aprueba F como siguiente proyecto, sabiendo que cambia el alcance de CLAUDE.md §12? Bloquea la etapa 4.
+2. ~~Etiquetas de la Task 3~~ **Decidido (28/11, Steven):** «Darle tu enfoque», «Guardar para después», «Ya está muy contado».
+3. ~~Origen de la «Idea de post»~~ **Decidido (28/11, Steven, con autorización de Melkin):** un campo nuevo del LLM en `explain_opportunity` (cambio de contrato: se avisa en el canal y se re-ejecuta `analyze`).
+4. ~~F y multi-tenant~~ **Decidido (28/11, Steven):** se aplaza. La etapa 4 queda para después; las etapas 1–3 siguen.
