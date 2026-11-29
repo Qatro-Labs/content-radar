@@ -453,8 +453,8 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
   que escribe el servidor se neutralizan al leerlos (`lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
 - **Lectura sencilla y una sola puerta** (28/11, propuestas B3 y D1): cada tema abre con una frase que dice qué hacer
   («Publícalo esta semana, aunque es pronto para saber si durará»), luego el tema y una línea con lo medido (ritmo,
-  fuentes, piezas que rinden 3×, cobertura en Latinoamérica), todo escrito en Python a partir de los datos
-  (`lib/plainReading.ts`). Debajo, la «Idea de post · sugerida por IA» (`post_idea`, del LLM), en una caja lima que no
+  fuentes, piezas que rinden 3× o más, cobertura en Latinoamérica). Las compone el frontend (`lib/plainReading.ts`)
+  solo con campos que calcula Python, siguiendo la misma regla que eligió la recomendación. Debajo, la «Idea de post · sugerida por IA» (`post_idea`, del LLM), en una caja lima que no
   aparece si no hay idea. Va en la semana, en el panel del Radar y en la cabecera del expediente; «Por qué importa»
   completo queda en el expediente. Esta semana es la única puerta para escribir: el «+» desaparece, cada tarjeta lleva
   «Preparar brief» y debajo «¿Prefieres escribir de otro tema?» busca entre el resto. El brief se prepara en un panel

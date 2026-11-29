@@ -63,9 +63,11 @@ function choose(day: Weekday) {
           />
         </div>
         <!-- B3: primero qué hacer; el tema y lo medido debajo. «Por qué importa» completo vive
-             en el expediente. -->
+             en el expediente. El tema va oculto en el encabezado para que, al navegar por
+             encabezados, las tres tarjetas no se lean iguales. -->
         <h2 class="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">
-          {{ action }}
+          <span>{{ action }}</span
+          ><span class="sr-only">: {{ opportunity.topic }}</span>
         </h2>
         <RouterLink
           :to="{ name: RouteName.Dossier, params: { id: opportunity.id } }"

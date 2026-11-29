@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useOpportunities } from '@/api/opportunities'
 import { SECONDARY_BUTTON_CLASS } from '@/components/dossier/dossierClasses'
@@ -10,6 +10,7 @@ import { otherTopics, WEEK_BRIEF_PARAM } from '@/lib/otherTopics'
 
 const { weekIds } = defineProps<{ weekIds: readonly string[] }>()
 
+const route = useRoute()
 const router = useRouter()
 const listQuery = useOpportunities()
 const text = ref('')
@@ -18,8 +19,16 @@ const found = computed(() =>
   otherTopics(listQuery.data.value?.items ?? [], new Set(weekIds), text.value),
 )
 
+const resultsNote = computed(() => {
+  if (listQuery.isPending.value) return ''
+  const count = found.value.length
+  if (count > 0) return count === 1 ? '1 tema' : `${count} temas`
+  const search = text.value.trim()
+  return search ? `Ningún otro tema coincide con «${search}».` : 'No hay otros temas esta semana.'
+})
+
 function openBrief(id: string) {
-  void router.push({ query: { [WEEK_BRIEF_PARAM]: id } })
+  void router.push({ query: { ...route.query, [WEEK_BRIEF_PARAM]: id } })
 }
 </script>
 
@@ -45,10 +54,11 @@ function openBrief(id: string) {
     <p v-if="listQuery.isError.value" role="alert" class="text-sm text-ink-soft">
       No se pudieron cargar los temas.
     </p>
-    <p v-else-if="!listQuery.isPending.value && found.length === 0" class="text-sm text-ink-soft">
-      Ningún otro tema coincide con «{{ text }}».
+    <!-- Los resultados cambian al escribir: se anuncian sin mover el foco. -->
+    <p v-else role="status" class="text-sm text-ink-soft" :class="{ 'sr-only': found.length > 0 }">
+      {{ resultsNote }}
     </p>
-    <ul v-else class="flex flex-col">
+    <ul v-if="found.length > 0" class="flex flex-col">
       <li
         v-for="topic in found"
         :key="topic.id"

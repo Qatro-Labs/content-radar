@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { Schemas } from '@/api/client'
@@ -26,8 +26,19 @@ const briefTopicId = computed(() => {
   return typeof value === 'string' && value ? value : null
 })
 
+// El panel sigue montado con el último tema al cerrarse, para que su salida se anime; un tema
+// nuevo lo vuelve a montar (`:key`).
+const sheetTopicId = ref<string | null>(null)
+watch(
+  briefTopicId,
+  (id) => {
+    if (id !== null) sheetTopicId.value = id
+  },
+  { immediate: true },
+)
+
 const briefPick = computed(
-  () => view.value?.picks.find((p) => p.opportunity.id === briefTopicId.value) ?? null,
+  () => view.value?.picks.find((p) => p.opportunity.id === sheetTopicId.value) ?? null,
 )
 
 function openBrief(id: string) {
@@ -151,9 +162,10 @@ function errorFor(pick: Schemas['WeekPick']): string | null {
     </template>
 
     <BriefSheet
-      v-if="briefTopicId"
-      :key="briefTopicId"
-      :opportunity-id="briefTopicId"
+      v-if="sheetTopicId"
+      :key="sheetTopicId"
+      :opportunity-id="sheetTopicId"
+      :open="briefTopicId !== null"
       :pick="briefPick"
       @close="closeBrief"
     />

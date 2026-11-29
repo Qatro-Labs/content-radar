@@ -23,12 +23,13 @@ const CYBER: Opportunity = {
 const WEEK: Opportunity = { ...base, id: 'opp_week', topic: 'Preparación de empleados' }
 
 const push = vi.fn()
+const routeQuery: Record<string, string> = {}
 const mutate = vi.fn()
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
   useRouter: () => ({ push, replace: push }),
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({ query: routeQuery }),
 }))
 
 vi.mock('@/api/opportunities', () => ({
@@ -65,6 +66,7 @@ vi.mock('@/api/editorial', () => ({
 const global = { stubs: { RouterLink: { template: '<a><slot /></a>' } } }
 
 beforeEach(() => {
+  for (const key of Object.keys(routeQuery)) delete routeQuery[key]
   push.mockReset()
   mutate.mockReset()
 })
@@ -80,6 +82,26 @@ describe('OtherTopicSearch', () => {
     expect(screen.getByText(CYBER.topic)).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: `Preparar brief: ${CYBER.topic}` }))
     expect(push).toHaveBeenCalledWith({ query: { brief_topic: 'opp_cyber' } })
+  })
+  it('keeps the rest of the week URL when it opens a brief', async () => {
+    routeQuery.semana = '2026-11-23'
+    render(OtherTopicSearch, { props: { weekIds: ['opp_week'] }, global })
+
+    await fireEvent.update(screen.getByRole('searchbox', { name: 'Buscar otro tema' }), 'ciber')
+    await fireEvent.click(screen.getByRole('button', { name: `Preparar brief: ${CYBER.topic}` }))
+    expect(push).toHaveBeenCalledWith({
+      query: { semana: '2026-11-23', brief_topic: 'opp_cyber' },
+    })
+  })
+
+  it('announces how many topics match and never quotes an empty search', async () => {
+    render(OtherTopicSearch, { props: { weekIds: ['opp_week', 'opp_cyber'] }, global })
+
+    expect(document.body.textContent).not.toContain('«»')
+    await fireEvent.update(screen.getByRole('searchbox', { name: 'Buscar otro tema' }), 'ciber')
+    expect(screen.getByRole('status').textContent).toContain(
+      'Ningún otro tema coincide con «ciber»',
+    )
   })
 })
 
@@ -107,6 +129,17 @@ describe('BriefSheet', () => {
       ...DEFAULT_BRIEF_OPTIONS,
       week_pick_id: 42,
     })
+  })
+
+  it('describes the panel with what to do', async () => {
+    render(BriefSheet, { props: { opportunityId: 'opp_cyber' }, global })
+
+    const dialog = await screen.findByRole('dialog')
+    const descriptionId = dialog.getAttribute('aria-describedby')
+    expect(descriptionId).toBeTruthy()
+    expect(document.getElementById(descriptionId!)?.textContent).toContain(
+      'Guárdalo para después: todavía no hay un caso real',
+    )
   })
 
   it('asks to close when the close button is pressed', async () => {

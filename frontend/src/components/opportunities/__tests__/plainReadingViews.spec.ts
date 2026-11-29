@@ -70,6 +70,13 @@ describe.each(Object.entries(VIEWS))('%s', (_, show) => {
 })
 
 describe('week card', () => {
+  it('names the topic in its heading so three cards can be told apart', () => {
+    renderWeek(topic())
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
+      `${UNPROVEN}: ${topic().topic}`,
+    )
+  })
+
   it('reads the measured why-now instead of the long explanation', () => {
     renderWeek(topic())
     expect(screen.queryByText(WHY)).toBeNull()

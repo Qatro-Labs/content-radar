@@ -49,6 +49,10 @@ describe('isBareCreate', () => {
     expect(isBareCreate({})).toBe(true)
   })
 
+  it('needs a topic to write a new version of a saved brief', () => {
+    expect(isBareCreate({ parent: '2' })).toBe(true)
+  })
+
   it.each([[{ brief: '3' }], [{ opportunity: 'opp_1' }], [{ parent: '2', opportunity: 'opp_1' }]])(
     'keeps the studio for links that name a brief or a topic: %j',
     (query) => {

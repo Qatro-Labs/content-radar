@@ -14,6 +14,7 @@ export const ACTION_SENTENCES = {
   publishUnproven: 'Publícalo esta semana, aunque es pronto para saber si durará',
   publishCovered: 'Publícalo esta semana con tu propio enfoque: en Latinoamérica ya se cuenta',
   publishGrowing: 'Publícalo esta semana: está creciendo',
+  publishEmerging: 'Publícalo esta semana: empieza a crecer',
   anglePeaking: 'Dale tu enfoque: ya está en su punto más alto',
   angleDescending: 'Dale tu enfoque: el tema empieza a bajar',
   angleNoStage: 'Dale tu enfoque: interesa, pero aún no tiene una tendencia clara',
@@ -37,6 +38,8 @@ function publishSentence(o: Opportunity): string {
   // `publish_now` con etapa `unknown`: la regla de §7 publica sin crecimiento demostrado.
   if (o.lifecycle === 'unknown') return ACTION_SENTENCES.publishUnproven
   if (o.latam_gap === false) return ACTION_SENTENCES.publishCovered
+  // `emerging` no pasa la puerta del p-valor (§7): se dice que empieza, no que crece.
+  if (o.lifecycle === 'emerging') return ACTION_SENTENCES.publishEmerging
   return ACTION_SENTENCES.publishGrowing
 }
 
@@ -82,8 +85,8 @@ function paceText(o: Opportunity): string | null {
 function outliersText(count: number): string | null {
   if (count === 0) return null
   return count === 1
-    ? '1 pieza rinde 3× más que lo normal'
-    : `${count} piezas rinden 3× más que lo normal`
+    ? '1 pieza rinde 3× o más de lo normal'
+    : `${count} piezas rinden 3× o más de lo normal`
 }
 
 const LATAM_TEXT = new Map<boolean | null, string | null>([

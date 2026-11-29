@@ -51,6 +51,11 @@ describe('actionSentence', () => {
     ],
     ['publish_now', { recommendation: 'publish_now' }, 'Publícalo esta semana: está creciendo'],
     [
+      'publish_now emergente',
+      { recommendation: 'publish_now', lifecycle: 'emerging' },
+      'Publícalo esta semana: empieza a crecer',
+    ],
+    [
       'find_angle en su pico',
       { recommendation: 'find_angle', lifecycle: 'peaking' },
       'Dale tu enfoque: ya está en su punto más alto',
@@ -85,7 +90,7 @@ describe('actionSentence', () => {
   })
 
   it('exposes every sentence so the copy tests can scan them', () => {
-    expect(Object.values(ACTION_SENTENCES)).toHaveLength(13)
+    expect(Object.values(ACTION_SENTENCES)).toHaveLength(14)
   })
 })
 
@@ -98,10 +103,10 @@ describe('whyNowLine', () => {
 
   it('counts outliers in singular and plural', () => {
     expect(whyNowLine(topic({ source_count: 1, outlier_count: 1, latam_gap: false }))).toBe(
-      'crece +80 % frente a los 3 días anteriores · 1 fuente distinta · 1 pieza rinde 3× más que lo normal · ya se cuenta en Latinoamérica',
+      'crece +80 % frente a los 3 días anteriores · 1 fuente distinta · 1 pieza rinde 3× o más de lo normal · ya se cuenta en Latinoamérica',
     )
     expect(whyNowLine(topic({ source_count: 0, outlier_count: 2, latam_gap: null }))).toBe(
-      'crece +80 % frente a los 3 días anteriores · 2 piezas rinden 3× más que lo normal',
+      'crece +80 % frente a los 3 días anteriores · 2 piezas rinden 3× o más de lo normal',
     )
   })
 

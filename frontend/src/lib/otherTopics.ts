@@ -2,7 +2,7 @@ import type { LocationQuery } from 'vue-router'
 
 import { BRIEF_PARAM } from '@/lib/briefView'
 import { foldForSearch } from '@/lib/exploreView'
-import { PARENT_BRIEF_PARAM, SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
+import { SAVED_BRIEF_PARAM } from '@/lib/savedBriefs'
 import type { components } from '@/types/api'
 
 type Opportunity = components['schemas']['Opportunity']
@@ -25,8 +25,9 @@ export function otherTopics(
 }
 
 // `/create` sigue abriendo briefs guardados y enlaces a un tema (calendario, Briefs, la paleta);
-// sin nada que abrir, ya no es una entrada: lleva a la semana.
-const STUDIO_PARAMS = [SAVED_BRIEF_PARAM, BRIEF_PARAM.opportunity, PARENT_BRIEF_PARAM]
+// sin nada que abrir, ya no es una entrada: lleva a la semana. `parent` solo no basta: la versión
+// nueva de un brief se escribe sobre su tema.
+const STUDIO_PARAMS = [SAVED_BRIEF_PARAM, BRIEF_PARAM.opportunity]
 
 export function isBareCreate(query: LocationQuery): boolean {
   return STUDIO_PARAMS.every((param) => !query[param])

@@ -8,7 +8,6 @@ import {
   shortfallNote,
   slotLabel,
   slotStates,
-  topicFigures,
   weekRange,
   weekTitle,
 } from '@/lib/weekView'
@@ -66,19 +65,6 @@ describe('weekView', () => {
     ],
   ])('shortfallNote with %i topics for %i days', (picks, days, note) => {
     expect(shortfallNote(picks, days)).toBe(note)
-  })
-
-  it('topicFigures gives sources and outliers in plain words', () => {
-    expect(topicFigures({ source_count: 12, outlier_count: 2 })).toBe(
-      '12 fuentes distintas · 2 piezas rinden 3× más que lo normal',
-    )
-    expect(topicFigures({ source_count: 1, outlier_count: 1 })).toBe(
-      '1 fuente distinta · 1 pieza rinde 3× más que lo normal',
-    )
-  })
-
-  it('topicFigures leaves out the outliers when there are none', () => {
-    expect(topicFigures({ source_count: 4, outlier_count: 0 })).toBe('4 fuentes distintas')
   })
 
   it('scheduledLabel names the day and its date', () => {

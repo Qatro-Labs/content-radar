@@ -22,7 +22,6 @@ async function renderAt(path: string) {
       plugins: [router],
       stubs: {
         CreateStudio: true,
-        CreateTopicPicker: true,
         MyBriefs: true,
         SavedBriefStudio: true,
       },

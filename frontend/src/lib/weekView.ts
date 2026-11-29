@@ -1,7 +1,7 @@
 import type { components } from '@/types/api'
 
 import { BRIEF_FORMAT_LABEL } from './briefView'
-import { countLabel, outlierBadge, PLATFORM_LABEL } from './evidenceFormat'
+import { outlierBadge, PLATFORM_LABEL } from './evidenceFormat'
 import { formatUtcDay } from './format'
 
 type Schemas = components['schemas']
@@ -84,16 +84,6 @@ export function shortfallNote(picks: number, days: number): string | null {
       ? `el ${ORDINAL_DAY[days - 1]} día puedes elegirlo`
       : `los otros ${missing} días puedes elegirlos`
   return `Esta semana proponemos ${proposed}; ${rest} del Radar.`
-}
-
-export function topicFigures(o: Pick<Schemas['Opportunity'], 'source_count' | 'outlier_count'>) {
-  const sources = countLabel(o.source_count, 'fuente distinta', 'fuentes distintas')
-  if (o.outlier_count === 0) return sources
-  const outliers =
-    o.outlier_count === 1
-      ? '1 pieza rinde 3× más que lo normal'
-      : `${o.outlier_count} piezas rinden 3× más que lo normal`
-  return `${sources} · ${outliers}`
 }
 
 export function scheduledLabel(entry: Pick<Schemas['CalendarEntry'], 'day' | 'date'>): string {

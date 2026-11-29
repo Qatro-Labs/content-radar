@@ -27,8 +27,13 @@ import type { components } from '@/types/api'
 type BriefCreate = components['schemas']['BriefCreate']
 type WeekPick = components['schemas']['WeekPick']
 
-const { opportunityId, pick = null } = defineProps<{
+const {
+  opportunityId,
+  pick = null,
+  open = true,
+} = defineProps<{
   opportunityId: string
+  open?: boolean
   // Un tema de la semana se congeló con su ejecución y los ids cambian entre ejecuciones: se lee de
   // su copia y el brief se escribe con su ejecución (`week_pick_id`), como en el calendario.
   pick?: WeekPick | null
@@ -113,8 +118,9 @@ function onOpenChange(open: boolean) {
 </script>
 
 <template>
-  <Sheet :open="true" @update:open="onOpenChange">
-    <SheetContent :aria-describedby="undefined">
+  <Sheet :open @update:open="onOpenChange">
+    <!-- Sin tema cargado aún no hay descripción; con tema, Reka enlaza SheetDescription. -->
+    <SheetContent v-bind="opportunity ? {} : { 'aria-describedby': undefined }">
       <template v-if="opportunity">
         <div class="flex flex-col gap-3 pr-8">
           <SheetTitle
