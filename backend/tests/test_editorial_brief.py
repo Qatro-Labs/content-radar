@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
+from structlog.testing import capture_logs
 
 from app.agent.limits import RateLimiter
 from app.api.routes.editorial import get_brief_limiter, get_briefer
@@ -487,6 +488,19 @@ async def test_rejected_brief_is_not_cached(session):
 
     briefs = select(func.count()).where(LlmEvaluation.operation == EDITORIAL_BRIEF_OPERATION)
     assert await session.scalar(briefs) == 0
+
+
+async def test_rejected_brief_logs_which_rule_failed_without_its_text(session):
+    opportunity_id = await seed(session)
+
+    with capture_logs() as logs, pytest.raises(BriefFailed):
+        await brief_for(session, opportunity_id, FakeBriefer(angle="El 70 % ya delega."))
+
+    [entry] = [e for e in logs if e["event"] == "brief_check_failed"]
+    assert entry["opportunity_id"] == opportunity_id
+    assert entry["angle_unsupported_number"] is True
+    assert entry["uncited_points"] == 0
+    assert "delega" not in str(entry)
 
 
 async def test_metered_brief_records_usage_even_when_rejected(session):
