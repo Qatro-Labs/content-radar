@@ -14,6 +14,7 @@ import AuthControl from './AuthControl.vue'
 import DataStatus from './DataStatus.vue'
 import HoverHint from './HoverHint.vue'
 import SearchButton from './SearchButton.vue'
+import ThemeToggle from './ThemeToggle.vue'
 
 const route = useRoute()
 
@@ -140,6 +141,7 @@ const navMask = computed(() => {
       Datos de ejemplo
     </span>
 
-    <AuthControl class="order-3 shrink-0 md:order-none md:ml-auto lg:ml-0" />
+    <ThemeToggle class="order-3 shrink-0 md:order-none md:ml-auto lg:ml-0" />
+    <AuthControl class="order-3 shrink-0 md:order-none" />
   </header>
 </template>

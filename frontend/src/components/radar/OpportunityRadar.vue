@@ -2,11 +2,12 @@
 import {
   useElementSize,
   useMediaQuery,
+  useMutationObserver,
   usePreferredReducedMotion,
   useTimeoutFn,
 } from '@vueuse/core'
 import type { ECElementEvent } from 'echarts/core'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import HoverHint from '@/components/layout/HoverHint.vue'
 import InfoTip from '@/components/layout/InfoTip.vue'
@@ -77,8 +78,13 @@ const isMeasured = computed(() => width.value > 0)
 const showLabels = computed(() => width.value >= LABELS_MIN_WIDTH_PX)
 const motionPreference = usePreferredReducedMotion()
 const reducedMotion = computed(() => motionPreference.value === 'reduce')
-// Los colores viven en main.css (DESIGN.md §11) y el canvas no lee `var()`: se leen una vez.
-const palette = resolveRadarPalette(getComputedStyle(document.documentElement))
+// Los colores viven en main.css (DESIGN.md §11) y el canvas no lee `var()`: se vuelven a leer
+// cuando cambia la clase de <html>, que es como se cambia de tema (composables/useTheme.ts).
+const readPalette = () => resolveRadarPalette(getComputedStyle(document.documentElement))
+const palette = shallowRef(readPalette())
+useMutationObserver(document.documentElement, () => (palette.value = readPalette()), {
+  attributeFilter: ['class'],
+})
 
 const hovered = computed(
   () => view.plotted.find((opportunity) => opportunity.id === hoveredId) ?? null,
@@ -101,7 +107,7 @@ const option = computed(() =>
     dimmedIds: view.dimmedIds,
     selectedId: view.selected?.id ?? null,
     hoveredId,
-    palette,
+    palette: palette.value,
     reducedMotion: reducedMotion.value,
     showLabels: showLabels.value,
     entering: isSweeping.value && !reducedMotion.value,

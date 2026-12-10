@@ -57,7 +57,7 @@ P2: Topic Network con Vue Flow (`@vue-flow/core`) y animaciones avanzadas.
 ## Dirección visual
 
 Definida en [`DESIGN.md`](../../DESIGN.md) (aprobada el 17/10). "Intelligence platform", no un admin
-dashboard. **Tema claro:** lienzo gris pálido, tarjetas blancas sin borde ni sombra, tinta casi negra y
+dashboard. **Tema claro** (y oscuro desde el 10/12, mismos roles: `DESIGN.md` §2)**:** lienzo gris pálido, tarjetas blancas sin borde ni sombra, tinta casi negra y
 un único acento (lima señal) usado solo como relleno; el color de etapa, solo para estados. Los
 gráficos son el centro de la interfaz. Jerarquía: **score → evolución → explicación → acción**.
 Ningún gráfico decorativo. El coste de operación no se muestra en la UI.

@@ -107,7 +107,7 @@ const absorbStyle = computed(() => ({
       >
         <span
           v-if="isStarted"
-          class="brief-check absolute inset-0 flex items-center justify-center rounded-full bg-primary"
+          class="brief-check ink-panel absolute inset-0 flex items-center justify-center rounded-full bg-primary"
           :style="status === 'reading' ? { '--pop-delay': `${CHECK_POP_DELAY_MS}ms` } : {}"
         >
           <Check class="size-3 text-signal" :stroke-width="3.4" aria-hidden="true" />

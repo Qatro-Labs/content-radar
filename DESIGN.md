@@ -85,6 +85,22 @@ Una sola familia de grises fríos (sin mezclar con grises cálidos). Nunca negro
 - **Saturación** (#FF9A3C) — barra de saturación (es una alerta suave, no un logro).
 - **Audiencia** — Tech #121418 · Negocio #8A919C · En español = Lima señal.
 
+**Tema oscuro** (desde el 10/12; valores en el bloque `.dark` de `main.css`)
+
+- **Cómo se activa:** sigue el modo del sistema hasta que la persona elige con el botón sol/luna de la cabecera;
+  la elección se guarda en el navegador (`signal-theme`, `frontend/src/composables/useTheme.ts`). Un script en `frontend/index.html` pone la
+  clase antes de pintar, para no abrir en claro y saltar a oscuro.
+- **Misma familia de grises fríos, nunca negro puro.** Lienzo #0F1114, Superficie #181B20, Superficie hundida #1F2228,
+  Fondo del gráfico #14171B. La separación sigue siendo el tono: la tarjeta es más clara que el lienzo, sin borde ni
+  sombra.
+- **La Tinta se invierte** a #ECEEF1 (texto, botón primario, barras, anillo de score), con texto #121418 encima.
+  Apagado #9AA0AA, Etiqueta #B0B5BD, Tinta suave #C2C7CE.
+- **Lima señal** igual (#C6F432), siempre como relleno con texto #121418. Sobre la Tinta clara no se lee: las
+  superficies de Tinta que llevan lima (el ojo de Rad, la vista previa de marca, el aviso de copiado, el check del
+  brief) usan `.ink-panel`, que en oscuro las vuelve una superficie #2A2E35.
+- **Etapas:** los rellenos se aclaran un paso (Empieza a crecer #5B8DFF) y los trazos dejan de ser oscuros (Crece
+  rápido #A3D016, En su punto alto #FF9A3C); los chips llevan fondo teñido oscuro y texto claro del mismo tono.
+
 ## 3. Tipografía
 
 Dos familias, las dos sans. Sin serif y sin monoespaciada en la interfaz (la mono solo para código real, por
@@ -461,10 +477,10 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
   del agente).
 - **Para cualquier negocio** (28/11): las recomendaciones dicen qué hacer («Darle tu enfoque» y «Guardar para después»
   sustituyen a «Buscar ángulo» y «Esperar un caso real»), y la UI habla de «tu marca» y «tu audiencia», nunca de 30X. Los textos
-  que escribe el servidor se neutralizan al leerlos (`lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
+  que escribe el servidor se neutralizan al leerlos (`frontend/src/lib/brandNeutral.ts`) hasta que cada marca tenga su propio análisis.
 - **Lectura sencilla y una sola puerta** (28/11, propuestas B3 y D1): cada tema abre con una frase que dice qué hacer
   («Publícalo esta semana, aunque es pronto para saber si durará»), luego el tema y una línea con lo medido (ritmo,
-  fuentes, piezas que rinden 3× o más, cobertura en Latinoamérica). Las compone el frontend (`lib/plainReading.ts`)
+  fuentes, piezas que rinden 3× o más, cobertura en Latinoamérica). Las compone el frontend (`frontend/src/lib/plainReading.ts`)
   solo con campos que calcula Python, siguiendo la misma regla que eligió la recomendación. Debajo, la «Idea de post · sugerida por IA» (`post_idea`, del LLM), en una caja lima que no
   aparece si no hay idea. Va en la semana, en el panel del Radar y en la cabecera del expediente; «Por qué importa»
   completo queda en el expediente. Esta semana es la única puerta para escribir: el «+» desaparece, cada tarjeta lleva
@@ -500,7 +516,7 @@ el agente actúa, el efecto es su presencia, y el barrido solo vuelve a pasar cu
 
 ## 10. Anti-patrones (prohibidos)
 
-- Tema oscuro (por ahora la app es solo clara).
+- Lima señal sobre la Tinta clara del tema oscuro: las superficies de Tinta con lima llevan `.ink-panel` (§2).
 - Monoespaciada decorativa, etiquetas pequeñas en mayúsculas con tracking, eyebrows sobre los títulos.
 - Numeración índice tipo 01 / 02 / 03 (el puesto del ranking es un dato y se escribe "1").
 - Líneas finas, cajas con contorno de 1px, retículas, marcas de corte o miras decorativas (la mira del radar es dato).
@@ -527,8 +543,9 @@ no el acento de marca; el acento de marca es `--signal`.
 - Las curvas y la sombra flotante van en `@theme`, no en `:root` + `@theme inline`: comparten nombre con su utilidad
   de Tailwind (`ease-out`, `shadow-float`), y con `var(--x)` dentro de `@theme inline` cada una quedaría definida como
   `var()` de sí misma.
-- `@custom-variant dark (&:is(.dark *));` se mantiene aunque no haya tema oscuro: sin ella, Tailwind v4 activa `dark:`
-  con el modo oscuro del sistema y los componentes de shadcn-vue se oscurecerían a medias.
+- `@custom-variant dark (&:is(.dark *));`: el tema oscuro lo activa la clase `.dark` en `<html>`, no el modo del
+  sistema directamente, para que los `dark:` de shadcn-vue y los tokens de `.dark` cambien siempre juntos. Los valores
+  oscuros están en el bloque `.dark` de `main.css` (§2, «Tema oscuro»).
 
 ```css
 @custom-variant dark (&:is(.dark *));
@@ -636,8 +653,8 @@ no el acento de marca; el acento de marca es `--signal`.
 }
 ```
 
-Los colores de etapa los consume ECharts desde `src/lib/lifecycle.ts` (un mapa `lifecycle → { fill, stroke, bg, fg, label }`
+Los colores de etapa los consume ECharts desde `frontend/src/lib/lifecycle.ts` (un mapa `lifecycle → { fill, stroke, bg, fg, label }`
 que lee estas variables), para que el radar, los chips y la leyenda usen la misma fuente. Los colores de base del radar
-(`--card`, `--foreground`, `--muted-foreground`) los lee `src/lib/radarChart.ts` de la misma forma. Ningún componente
+(`--card`, `--foreground`, `--muted-foreground`) los lee `frontend/src/lib/radarChart.ts` de la misma forma. Ningún componente
 escribe un color en hex: cada rol de §2 tiene su variable aquí y su clase de Tailwind (`text-label`,
 `border-table-line`, `hover:bg-secondary-hover`…).

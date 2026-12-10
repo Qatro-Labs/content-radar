@@ -3,8 +3,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Solo tema claro (DESIGN.md §10). Sin esta línea, Tailwind v4 activa `dark:` con el modo
-   oscuro del sistema y los componentes de shadcn-vue se oscurecerían a medias. */
+/* El tema oscuro se activa con la clase `.dark` en <html> (composables/useTheme.ts), no con el modo
+   del sistema: así los `dark:` de shadcn-vue y los tokens de `.dark` cambian siempre juntos. */
 @custom-variant dark (&:is(.dark *));
 
 /* Los componentes de shadcn-vue usan `data-open:` y `data-closed:`, pero Reka UI marca el estado con
@@ -76,6 +76,87 @@
   --lc-unknown: #8a919c;
   --lc-unknown-bg: #f0f1f3;
   --lc-unknown-fg: #50565f;
+}
+
+/* Tema oscuro (DESIGN.md §2 «Tema oscuro»). Misma familia de grises fríos, nunca negro puro. La
+   separación sigue siendo el tono: la tarjeta es más clara que el lienzo, sin borde ni sombra.
+   La Tinta pasa a casi blanco; la lima sigue siendo relleno bajo texto oscuro. */
+.dark {
+  --background: #0f1114;
+  --foreground: #eceef1;
+  --card: #181b20;
+  --card-foreground: #eceef1;
+  --popover: #1f2228;
+  --popover-foreground: #eceef1;
+  --primary: #eceef1;
+  --primary-foreground: #121418;
+  --secondary: #23272d;
+  --secondary-foreground: #eceef1;
+  --muted: #1f2228;
+  --muted-foreground: #9aa0aa;
+  --accent: #262a31;
+  --accent-foreground: #eceef1;
+  --destructive: #ff7a7f;
+  --border: #2a2e35;
+  --input: #2a2e35;
+  --ring: #eceef1;
+
+  --signal: #c6f432;
+  --signal-foreground: #121418;
+  --signal-wash: rgb(198 244 50 / 0.1);
+  --ink-soft: #c2c7ce;
+  --track: #2a2e35;
+  --sunken: #1f2228;
+  --plot: #14171b;
+  --notice: #2e2312;
+  --notice-foreground: #ffc27a;
+  --label: #b0b5bd;
+  --data-line: #2e333a;
+  --table-line: #24282e;
+  --sample: #3a2a12;
+  --secondary-hover: #2c3037;
+  --primary-hover: #d0d4da;
+  --on-ink-muted: #4a505a;
+  --ink-read: #dde0e4;
+  --neutral-action: #272b32;
+  --negative-bg: #3b1c1f;
+  --audience-business: #7f8691;
+  --saturation: #ff9a3c;
+  --window-previous: #444a53;
+  --window-empty: #353a42;
+  --reference-mark: #7f8691;
+  --shadow-float: 0 14px 32px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+
+  /* Los rellenos de etapa se aclaran un paso y los trazos dejan de ser oscuros: sobre #181B20,
+     el verde oliva #6E8F00 del tema claro casi no se veía. Chips: fondo teñido, texto claro. */
+  --lc-emerging: #5b8dff;
+  --lc-emerging-bg: #172442;
+  --lc-emerging-fg: #a6c2ff;
+  --lc-accelerating: #b5e61d;
+  --lc-accelerating-stroke: #a3d016;
+  --lc-accelerating-bg: #222c0d;
+  --lc-accelerating-fg: #cdee6e;
+  --lc-peaking: #ff9a3c;
+  --lc-peaking-stroke: #ff9a3c;
+  --lc-peaking-bg: #35220f;
+  --lc-peaking-fg: #ffbd80;
+  --lc-saturated: #f0565c;
+  --lc-saturated-bg: #3b1c1f;
+  --lc-saturated-fg: #ff9599;
+  --lc-unknown: #8a919c;
+  --lc-unknown-bg: #262a31;
+  --lc-unknown-fg: #b3b9c1;
+}
+
+/* Superficies de Tinta que llevan lima encima (el ojo de Rad, la vista previa de marca, el aviso de
+   copiado). En oscuro la Tinta pasa a casi blanco y la lima sobre blanco no se lee (DESIGN.md §2):
+   dentro de `.ink-panel` la Tinta vuelve a ser una superficie oscura, un paso sobre la tarjeta. */
+.dark .ink-panel {
+  --primary: #2a2e35;
+  --primary-foreground: #eceef1;
+  --ink-read: #353a42;
+  --ink-soft: #4a505a;
+  --on-ink-muted: #aab0b8;
 }
 
 /* Van aquí y no en `:root` + `@theme inline` (como sugiere DESIGN.md §11) porque comparten nombre
@@ -150,6 +231,11 @@
 
   html {
     color-scheme: light;
+  }
+
+  /* Barras de scroll, campos nativos y autocompletado del navegador, en oscuro. */
+  html.dark {
+    color-scheme: dark;
   }
 
   body {

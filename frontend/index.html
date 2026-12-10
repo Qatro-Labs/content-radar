@@ -3,8 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Signal</title>
+    <!-- Antes de pintar, para no abrir en claro y saltar a oscuro. La clave y los valores son los de
+         useDark (src/composables/useTheme.ts): «dark», «light» o «auto» (sigue al sistema). -->
+    <script>
+      try {
+        const saved = localStorage.getItem('signal-theme')
+        const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+        if (saved === 'dark' || ((saved === null || saved === 'auto') && systemDark)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>
