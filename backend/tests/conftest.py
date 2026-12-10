@@ -17,6 +17,11 @@ TEST_URL = make_url(os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_URL))
 # Para crear la DB de tests hace falta conectarse a otra del mismo servidor.
 ADMIN_URL = TEST_URL.set(database="postgres")
 
+# El atajo de DEV_USER_ID solo vale con APP_ENV=local (Settings.local_dev_user_id): los tests no lo
+# heredan del .env de quien los corre. La variable de entorno gana al .env.
+os.environ["APP_ENV"] = "test"
+get_settings.cache_clear()
+
 
 @pytest.fixture
 async def engine():
