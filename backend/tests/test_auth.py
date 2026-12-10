@@ -3,6 +3,7 @@
 import base64
 import json
 from datetime import UTC, datetime, timedelta
+from typing import TypedDict, Unpack
 
 import jwt
 import pytest
@@ -11,6 +12,7 @@ from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import ECAlgorithm
 
 from app.api.auth import (
+    DEV_USER_EMAIL,
     JWKS_MAX_AGE_SECONDS,
     JWKS_REFRESH_INTERVAL_SECONDS,
     JWKS_STALE_LIMIT_SECONDS,
@@ -27,6 +29,19 @@ KID = "test-key"
 USER_ID = "8f1c2d3e-0000-4000-8000-000000000001"
 EMAIL = "editor@example.com"
 NOW = datetime.now(UTC)
+
+DEV_USER_ID = "8f1c2d3e-0000-4000-8000-0000000000de"
+LOCAL_DB = "postgresql+asyncpg://radar:radar@localhost:5433/radar"
+REMOTE_DB = "postgresql+asyncpg://user:pw@aws-0-eu-west-1.pooler.supabase.com:5432/postgres"
+
+
+class DevBypass(TypedDict, total=False):
+    app_env: str
+    dev_user_id: str
+    database_url: str
+
+
+DEV_BYPASS = DevBypass(app_env="local", dev_user_id=DEV_USER_ID, database_url=LOCAL_DB)
 
 _private_key = ec.generate_private_key(ec.SECP256R1())
 
@@ -88,8 +103,10 @@ def fetcher() -> FakeFetcher:
 
 @pytest.fixture
 def configure(fetcher):
-    def apply(*, auth_required: bool, supabase_url: str = SUPABASE_URL) -> None:
-        settings = Settings(auth_required=auth_required, supabase_url=supabase_url)
+    def apply(
+        *, auth_required: bool, supabase_url: str = SUPABASE_URL, **overrides: Unpack[DevBypass]
+    ) -> None:
+        settings = Settings(auth_required=auth_required, supabase_url=supabase_url, **overrides)
         app.dependency_overrides[get_settings] = lambda: settings
         if supabase_url:
             keys = SupabaseJwks(fetcher)
@@ -312,3 +329,38 @@ def test_failing_refresh_keeps_the_keys_until_the_stale_limit(fetcher):
     assert calls_inside_interval == 2
     assert inside_grace is not None
     assert after_grace is None
+
+
+@pytest.mark.parametrize("auth_required", [False, True], ids=["flag-off", "flag-on"])
+async def test_local_dev_user_stands_in_without_a_token(configure, auth_required):
+    configure(auth_required=auth_required, **DEV_BYPASS)
+
+    response = await get_me()
+
+    assert response.status_code == 200
+    assert response.json() == {"user_id": DEV_USER_ID, "email": DEV_USER_EMAIL}
+
+
+async def test_a_real_token_wins_over_the_local_dev_user(configure):
+    configure(auth_required=True, **DEV_BYPASS)
+
+    response = await get_me(bearer(token()))
+
+    assert response.json()["user_id"] == USER_ID
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        DevBypass(DEV_BYPASS, app_env="production"),
+        DevBypass(DEV_BYPASS, database_url=REMOTE_DB),
+        DevBypass(DEV_BYPASS, dev_user_id=""),
+    ],
+    ids=["production", "remote-db", "no-dev-user"],
+)
+async def test_dev_user_needs_local_env_and_local_db(configure, overrides: DevBypass):
+    configure(auth_required=False, **overrides)
+
+    response = await get_me()
+
+    assert response.status_code == 401

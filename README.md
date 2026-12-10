@@ -162,6 +162,7 @@ Solo en el backend (`backend/.env`; plantilla en [`.env.example`](.env.example))
 | `MCP_PUBLIC_URL` | URL pública exacta del MCP; con otro `Host`, responde 421 | En producción |
 | `APP_ENV` | `local`, `ci` o `production` | No |
 | `AUTH_REQUIRED` · `SUPABASE_URL` | Supabase Auth opcional: con `true`, el agente y generar un brief piden token (frena el gasto en LLM). Las lecturas (perfil de marca, workspace y briefs del equipo) siguen públicas. Con o sin el flag, un brief solo se guarda si lo pide un miembro del workspace, y se guarda para todo el equipo | No |
+| `DEV_USER_ID` | Solo desarrollo: sin token, la API te trata como ese miembro del workspace y no hace falta iniciar sesión. Se ignora salvo con `APP_ENV=local` y una `DATABASE_URL` en localhost | No |
 | `DEMO_RUN_ID` | Ejecución de `analyze` fijada para la demo; vacía = la última correcta | No |
 | `BRAVE_API_KEY` | Reservada: Brave aún no tiene colector | No |
 

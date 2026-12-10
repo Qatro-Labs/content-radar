@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import structlog
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -24,6 +25,10 @@ from app.db.session import get_session
 from app.mcp.server import build_mcp_app, build_mcp_server, production_deps
 
 settings = get_settings()
+log = structlog.get_logger()
+
+if settings.local_dev_user_id:
+    log.warning("dev_auth_bypass_active", user_id=settings.local_dev_user_id)
 
 # El sub-app se construye antes que FastAPI: `session_manager` solo existe tras construirlo, y el
 # lifespan de un sub-app montado no corre solo.

@@ -34,6 +34,7 @@ JWKS_STALE_LIMIT_SECONDS = 2 * JWKS_MAX_AGE_SECONDS
 KID_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 REQUIRED_CLAIMS = ["exp", "sub", "aud", "iss"]
 INVALID_TOKEN = "Inicia sesión para usar esta función."
+DEV_USER_EMAIL = "dev@localhost"
 
 # auto_error=False: sin cabecera, el 401 lo decide `_verify` y no FastAPI (que daría 403).
 _bearer = HTTPBearer(auto_error=False)
@@ -161,13 +162,22 @@ def _decode(token: str, settings: Settings, keys: SigningKeySource) -> dict[str,
     )
 
 
+def _dev_user(settings: Settings) -> CurrentUser | None:
+    user_id = settings.local_dev_user_id
+    return CurrentUser(user_id=user_id, email=DEV_USER_EMAIL) if user_id else None
+
+
 def _verify(
     credentials: HTTPAuthorizationCredentials | None,
     settings: Settings,
     keys: SigningKeySource | None,
 ) -> CurrentUser:
     if credentials is None:
-        raise _unauthorized()
+        # En local con DEV_USER_ID, sin token se es ese usuario; con token manda el token.
+        dev_user = _dev_user(settings)
+        if dev_user is None:
+            raise _unauthorized()
+        return dev_user
     if keys is None:
         log.warning("auth_without_supabase_url")
         raise _unauthorized()
@@ -199,7 +209,7 @@ def user_if_signed_in(
     gasto en LLM, no las lecturas públicas. Un token inválido da 401 con el flag y se ignora sin
     él, para que una sesión caducada no bloquee la petición."""
     if credentials is None:
-        return None
+        return _dev_user(settings)
     if settings.auth_required:
         return _verify(credentials, settings, keys)
     try:
