@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 
 import anthropic
+import structlog
 from anthropic.types import MessageParam, ToolResultBlockParam
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -51,6 +52,8 @@ from app.schemas.agent import (
 )
 from app.schemas.cost import Provider
 from app.services import opportunities
+
+log = structlog.get_logger()
 
 AGENT_OPERATION = "agent"
 DEFAULT_UNKNOWN = "El agente no indicó límites: revisa la evidencia de cada oportunidad citada."
@@ -261,7 +264,13 @@ async def run_agent(
     try:
         async for event in _loop(messages, model=model, state=state, session=session, meter=meter):
             yield event
-    except anthropic.APIError:
+    except anthropic.APIError as error:
+        # Solo el tipo y el código: el mensaje de la API puede repetir parte de la petición.
+        log.warning(
+            "agent_llm_error",
+            error=type(error).__name__,
+            status=getattr(error, "status_code", None),
+        )
         yield ErrorEvent(code=ErrorCode.LLM_UNAVAILABLE, message=LLM_UNAVAILABLE_MESSAGE)
     except TimeoutError:
         yield ErrorEvent(code=ErrorCode.TIMEOUT, message=TIMEOUT_MESSAGE)

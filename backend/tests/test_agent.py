@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 import anthropic
 import httpx
+import httpx2
 import pytest
 from anthropic.types import MessageParam, ToolUseBlock
 from fastapi import Request
@@ -209,6 +210,22 @@ async def test_llm_error_emits_error_then_done(session, seeded):
     assert kinds(events) == ["error", "done"]
     assert isinstance(events[0], ErrorEvent)
     assert events[0].code is ErrorCode.LLM_UNAVAILABLE
+
+
+async def test_llm_error_is_logged_with_type_and_status_only(session, seeded):
+    # El SDK de Anthropic usa httpx2: sus errores de estado esperan una respuesta de ese paquete.
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    response = httpx2.Response(401, request=request)
+    error = anthropic.AuthenticationError("invalid x-api-key", response=response, body=None)
+    model = ScriptedModel([error])
+
+    with capture_logs() as logs:
+        await run(session, model)
+
+    [entry] = [e for e in logs if e["event"] == "agent_llm_error"]
+    assert entry["error"] == "AuthenticationError"
+    assert entry["status"] == 401
+    assert "x-api-key" not in str(entry)
 
 
 async def test_no_data_emits_error(session):
