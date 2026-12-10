@@ -281,7 +281,13 @@ async def test_tiktok_maps_videos_and_filters_noise():
 
     params = route.calls[0].request.url.params
     assert (params["query"], params["region"]) == ("agentes de IA", "CO")
-    assert route.calls[0].request.headers["X-Treg-Token"] == "k"
+    # The literal URL, not API_BASE: the test must fail if the client stops going through treg.
+    request = route.calls[0].request
+    assert (
+        request.url.copy_with(query=None)
+        == "https://treg.to/call/scrapecreators/v1/tiktok/search/keyword"
+    )
+    assert request.headers["X-Treg-Token"] == "k"
     count = usage.counts[(Provider.TREG, "/v1/tiktok/search/keyword")]
     assert (count.calls, count.units) == (1, 1880)
     assert [s.external_id for s in signals] == ["1"]
