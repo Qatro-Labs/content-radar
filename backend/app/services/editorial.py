@@ -30,7 +30,12 @@ from app.editorial.briefs import (
 from app.editorial.evaluator import EvaluationError
 from app.editorial.explanation import fit_notes, opportunity_facts
 from app.intelligence.audience_fit import EDITORIAL_PENDING_NOTE
-from app.intelligence.briefs import BriefDraftParts, CheckedBrief, check_brief
+from app.intelligence.briefs import (
+    BriefDraftParts,
+    CheckedBrief,
+    check_brief,
+    rejection_reasons,
+)
 from app.intelligence.explanation import (
     EXPLANATION_FAILED_NOTE,
     NO_VALID_CLAIM_NOTE,
@@ -215,7 +220,16 @@ def _check(prepared: _Prepared, draft: BriefDraft) -> CheckedBrief | None:
         why_it_fits=ClaimDraft(draft.why_it_fits.text, draft.why_it_fits.evidence_urls),
         limitations=draft.limitations,
     )
-    return check_brief(parts, sent_urls=set(prepared.evidence_by_url), numbers=known_numbers(texts))
+    sent_urls, numbers = set(prepared.evidence_by_url), known_numbers(texts)
+    checked = check_brief(parts, sent_urls=sent_urls, numbers=numbers)
+    if checked is None:
+        # Un brief rechazado no se guarda: sin este log no se sabe qué regla falló.
+        log.warning(
+            "brief_check_failed",
+            opportunity_id=prepared.served.opportunity.id,
+            **rejection_reasons(parts, sent_urls=sent_urls, numbers=numbers),
+        )
+    return checked
 
 
 def _cited_evidence(checked: CheckedBrief, by_url: dict[str, Evidence]) -> list[Evidence]:

@@ -66,6 +66,24 @@ def _dropped_note(count: int, singular: str, plural: str) -> list[str]:
     return [f"{what.capitalize()} del LLM sin evidencia o con cifras no observadas."]
 
 
+def rejection_reasons(
+    draft: BriefDraftParts, *, sent_urls: Set[str], numbers: Set[str]
+) -> dict[str, int | bool]:
+    """Por qué `check_brief` no dejó nada: solo conteos, sin el texto del LLM."""
+    cited = [c for c in draft.key_points if _cited(c, sent_urls)]
+    return {
+        "key_points": len(draft.key_points),
+        "uncited_points": len(draft.key_points) - len(cited),
+        "unsupported_number_points": sum(
+            1 for c in cited if c.text.strip() and not numbers_supported(c.text, numbers)
+        ),
+        "empty_points": sum(1 for c in cited if not c.text.strip()),
+        "angle_empty": not draft.angle.strip(),
+        "angle_unsupported_number": bool(draft.angle.strip())
+        and not numbers_supported(draft.angle, numbers),
+    }
+
+
 def check_brief(
     draft: BriefDraftParts, *, sent_urls: Set[str], numbers: Set[str]
 ) -> CheckedBrief | None:
