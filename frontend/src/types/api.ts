@@ -1242,6 +1242,7 @@ export interface components {
       | 'rss'
       | 'brave_search'
       | 'scrapecreators'
+      | 'treg'
       | 'twitterapi'
       | 'typesafe_jev'
       | 'llm_text'

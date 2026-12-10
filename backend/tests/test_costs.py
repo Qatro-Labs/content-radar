@@ -78,6 +78,21 @@ def test_llm_cost_without_output_tokens_is_null():
     assert get_pricing().variable[Provider.LLM_TEXT].cost(Decimal(1_000_000)) is None
 
 
+async def test_treg_meter_prices_micro_usd_units(session):
+    meter = UsageMeter()
+    meter.add(Provider.TREG, "/v1/tiktok/search/keyword", units=1880)
+
+    await record_meter(session, meter)
+
+    event = await session.scalar(select(UsageEvent))
+    assert event is not None
+    assert (event.provider, event.units, event.cost_usd) == (
+        Provider.TREG,
+        1880,
+        Decimal("0.00188"),
+    )
+
+
 async def test_llm_meter_records_total_tokens_and_split(session, llm_model):
     llm_model("claude-haiku-5-5")
     meter = UsageMeter()

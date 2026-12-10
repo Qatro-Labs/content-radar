@@ -3,7 +3,7 @@
 # no altera el histórico. Si un precio cambia, se actualiza el valor, la fuente y checked_at.
 
 currency: USD
-checked_at: 2026-10-17
+checked_at: 2026-12-10
 
 # Coste por unidad consumida.
 variable:
@@ -25,11 +25,17 @@ variable:
     free_credit_monthly: 5.00 # ≈ 1.000 consultas al mes
     source: https://brave.com/search/api/
   scrapecreators:
-    # TikTok y Reddit. 1 crédito por llamada; paquete Freelance: 47 $ por 25.000 créditos, sin
-    # caducidad (100 gratis al registrarse).
+    # Ya no se llama (desde el 10/12 entra vía treg); queda por el histórico de usage_events.
+    # Era 1 crédito por llamada: 47 $ por 25.000 créditos.
     unit: requests
     price_per_unit: 0.00188
     source: https://scrapecreators.com
+  treg:
+    # TikTok, Reddit e Instagram (datos de ScrapeCreators). Cada llamada guarda como unidades los
+    # micro-USD de la cabecera X-Treg-Cost-Micro: coste = units × 0,000001 $.
+    unit: usd_micro
+    price_per_unit: 0.000001
+    source: https://treg.to/llms.txt
   twitterapi:
     # X. 0,15 $ por 1.000 tweets devueltos (15 créditos por tweet, 1 $ = 100.000 créditos), con un
     # mínimo de un tweet por llamada.
