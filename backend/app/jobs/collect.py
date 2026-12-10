@@ -59,8 +59,8 @@ def build_collectors(http: httpx.AsyncClient, usage: UsageMeter) -> dict[str, Si
         collectors[Platform.YOUTUBE.value] = YouTubeCollector(
             YouTubeClient(settings.youtube_api_key, http, usage)
         )
-    if settings.scrapecreators_api_key:
-        scrapecreators = ScrapeCreatorsClient(settings.scrapecreators_api_key, http, usage)
+    if settings.treg_token:
+        scrapecreators = ScrapeCreatorsClient(settings.treg_token, http, usage)
         collectors[Platform.TIKTOK.value] = TikTokCollector(scrapecreators)
         collectors[Platform.REDDIT.value] = RedditCollector(scrapecreators)
         collectors[Platform.INSTAGRAM.value] = InstagramCollector(scrapecreators)

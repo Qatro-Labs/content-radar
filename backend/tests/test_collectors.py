@@ -226,6 +226,9 @@ async def test_youtube_collects_recent_uploads_with_metrics():
 # --- ScrapeCreators: TikTok, Reddit e Instagram ----------------------------------------
 
 
+TREG_COST = {"X-Treg-Cost-Micro": "1880"}
+
+
 def tiktok_video(video_id: str, desc: str, *, plays: int = 5000, region: str = "MX", **extra):
     return {
         "aweme_id": video_id,
@@ -250,6 +253,7 @@ async def test_tiktok_maps_videos_and_filters_noise():
     route = respx.get(f"{SC_API}/v1/tiktok/search/keyword").mock(
         return_value=httpx.Response(
             200,
+            headers=TREG_COST,
             json={
                 "search_item_list": [
                     tiktok_video("1", "Agentes de IA en la empresa\n#ia #negocios"),
@@ -277,8 +281,9 @@ async def test_tiktok_maps_videos_and_filters_noise():
 
     params = route.calls[0].request.url.params
     assert (params["query"], params["region"]) == ("agentes de IA", "CO")
-    assert route.calls[0].request.headers["x-api-key"] == "k"
-    assert usage.counts[(Provider.SCRAPECREATORS, "/v1/tiktok/search/keyword")].calls == 1
+    assert route.calls[0].request.headers["X-Treg-Token"] == "k"
+    count = usage.counts[(Provider.TREG, "/v1/tiktok/search/keyword")]
+    assert (count.calls, count.units) == (1, 1880)
     assert [s.external_id for s in signals] == ["1"]
     s = signals[0]
     assert str(s.url) == "https://www.tiktok.com/@creadora/video/1"
@@ -319,6 +324,7 @@ async def test_instagram_keeps_own_recent_reels_with_views():
     route = respx.get(f"{SC_API}/v1/instagram/user/reels").mock(
         return_value=httpx.Response(
             200,
+            headers=TREG_COST,
             json={
                 "items": [
                     instagram_reel("A1", "Cómo usar agentes de IA en ventas\n#ia #negocios"),
@@ -340,7 +346,7 @@ async def test_instagram_keeps_own_recent_reels_with_views():
         signals = await collector.collect(source, backfill_days=14)
 
     assert route.calls[0].request.url.params["handle"] == "creadora"
-    assert usage.counts[(Provider.SCRAPECREATORS, "/v1/instagram/user/reels")].calls == 1
+    assert usage.counts[(Provider.TREG, "/v1/instagram/user/reels")].units == 1880
     assert [s.external_id for s in signals] == ["A1"]
     s = signals[0]
     assert str(s.url) == "https://www.instagram.com/reel/A1/"
@@ -356,6 +362,7 @@ async def test_reddit_maps_posts_without_personal_data():
     respx.get(f"{SC_API}/v1/reddit/subreddit").mock(
         return_value=httpx.Response(
             200,
+            headers=TREG_COST,
             json={
                 "posts": [
                     {
@@ -413,7 +420,21 @@ async def test_scrapecreators_does_not_retry_paid_errors():
             await collector.collect(make_source("reddit", "OpenAI"))
 
     assert route.call_count == 1
-    assert not usage.counts  # un error no gasta crédito: no cuenta como coste medido
+    assert not usage.counts  # un error no cuesta: no cuenta como coste medido
+
+
+@respx.mock
+async def test_treg_response_without_cost_header_fails_and_counts_nothing():
+    respx.get(f"{SC_API}/v1/reddit/subreddit").mock(
+        return_value=httpx.Response(200, json={"posts": []})
+    )
+    usage = UsageMeter()
+    async with httpx.AsyncClient() as http:
+        collector = RedditCollector(ScrapeCreatorsClient("k", http, usage))
+        with pytest.raises(ValueError, match="X-Treg-Cost-Micro"):
+            await collector.collect(make_source("reddit", "OpenAI"))
+
+    assert not usage.counts
 
 
 # --- X vía twitterapi.io -----------------------------------------------------------------
