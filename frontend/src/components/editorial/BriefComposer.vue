@@ -66,8 +66,13 @@ const reason = computed(() => recommendationReasonText(opportunity))
         ]"
         @click="emit('generate')"
       >
-        <!-- El ojo de Rad en reposo, sin su cuadrado: el botón ya es de Tinta. -->
-        <svg viewBox="0 0 40 40" class="size-[26px] shrink-0" aria-hidden="true">
+        <!-- El ojo de Rad en reposo, sin su cuadrado: el botón ya es de Tinta. En oscuro el botón es
+             claro y la lima no se lee encima, así que el ojo recupera su cuadrado (main.css). -->
+        <svg
+          viewBox="0 0 40 40"
+          class="ink-panel size-[26px] shrink-0 dark:rounded-[7px] dark:bg-primary"
+          aria-hidden="true"
+        >
           <ellipse
             cx="20"
             cy="20"
@@ -77,7 +82,7 @@ const reason = computed(() => recommendationReasonText(opportunity))
             stroke-width="2.4"
           />
           <circle cx="20" cy="20" r="5.2" class="fill-signal" />
-          <circle cx="20" cy="20" r="2.2" class="fill-foreground" />
+          <circle cx="20" cy="20" r="2.2" class="fill-signal-foreground" />
         </svg>
         Generar brief
       </button>

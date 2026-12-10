@@ -73,7 +73,7 @@ function copyLink() {
         >
           <p
             v-if="toast"
-            class="flex items-center gap-2.5 rounded-xl bg-primary px-[18px] py-3 text-sm font-semibold text-primary-foreground shadow-float"
+            class="ink-panel flex items-center gap-2.5 rounded-xl bg-primary px-[18px] py-3 text-sm font-semibold text-primary-foreground shadow-float"
           >
             <Check class="size-4 shrink-0 text-signal" :stroke-width="3" aria-hidden="true" />
             {{ toast }}

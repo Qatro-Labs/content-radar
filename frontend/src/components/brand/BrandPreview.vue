@@ -27,7 +27,7 @@ const toneLabel = computed(() => props.preview.tone.join(', ').toLocaleUpperCase
 <template>
   <aside
     aria-label="Vista previa del brief"
-    class="flex flex-[1_1_380px] flex-col gap-3.5 rounded-[24px] bg-primary p-6 text-primary-foreground lg:sticky lg:top-4"
+    class="ink-panel flex flex-[1_1_380px] flex-col gap-3.5 rounded-[24px] bg-primary p-6 text-primary-foreground lg:sticky lg:top-4"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-[13px] font-semibold text-signal">{{ title }}</span>
