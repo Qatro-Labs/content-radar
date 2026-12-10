@@ -12,8 +12,8 @@
 | Hacker News | Algolia HN Search API | Metadatos, puntos, comentarios y snapshots | 0 $ | Comunidad técnica: no representa a la audiencia de negocio |
 | RSS | `feedparser` + `httpx` | Título, enlace, fecha y descripción del feed | 0 $ | Sin métricas de engagement |
 | Brave Search | API oficial (cabecera `X-Subscription-Token`) | Solo agregados: sus resultados son transitorios | 5 $ por 1.000 consultas, con 5 $ de crédito gratis al mes (≈ 1.000 consultas) | Solo descubrimiento web, nunca LinkedIn |
-| TikTok · Reddit | **ScrapeCreators** (desde el 17/10; los organizadores fueron flexibles con la regla 2): `/v1/tiktok/search/keyword` y `/v1/reddit/subreddit` | Metadatos, enlace y métricas públicas; nunca el autor de Reddit | 1 crédito por llamada; 47 $ por 25.000 créditos (~1,9 $/1.000), 100 gratis | TikTok: solo la semana en curso y hasta 30 vídeos por búsqueda. Reddit: top de la semana. Re-medir una pieza depende de que vuelva a salir en la búsqueda |
-| Instagram | **ScrapeCreators** (desde el 17/10): `/v1/instagram/user/reels` por perfil | Metadatos, enlace y métricas públicas de los reels del perfil (sin colaboraciones de otras cuentas) | 1 crédito por perfil y ejecución | Solo perfiles elegidos a mano: no descubre temas. Trae los últimos 12 reels; un perfil que publica poco no llega a 5 reels de referencia y no da outliers. El endpoint de posts no trae views en todos los perfiles |
+| TikTok · Reddit | **treg**, con datos de ScrapeCreators (desde el 17/10; los organizadores fueron flexibles con la regla 2; vía treg desde el 10/12): `/v1/tiktok/search/keyword` y `/v1/reddit/subreddit` | Metadatos, enlace y métricas públicas; nunca el autor de Reddit | Se paga por llamada: el coste sale de la cabecera `X-Treg-Cost-Micro` (~1,9 $/1.000 llamadas) | TikTok: solo la semana en curso y hasta 30 vídeos por búsqueda. Reddit: top de la semana. Re-medir una pieza depende de que vuelva a salir en la búsqueda |
+| Instagram | **treg**, con datos de ScrapeCreators (desde el 17/10): `/v1/instagram/user/reels` por perfil | Metadatos, enlace y métricas públicas de los reels del perfil (sin colaboraciones de otras cuentas) | 1 llamada por perfil y ejecución, cobrada según `X-Treg-Cost-Micro` | Solo perfiles elegidos a mano: no descubre temas. Trae los últimos 12 reels; un perfil que publica poco no llega a 5 reels de referencia y no da outliers. El endpoint de posts no trae views en todos los perfiles |
 | X | **twitterapi.io** (desde el 18/10): `/twitter/user/last_tweets` por perfil | Metadatos, enlace y métricas públicas (views, likes, respuestas, retweets) de los tweets propios del perfil, sin retweets ni respuestas | 0,15 $ por 1.000 tweets devueltos (~0,003 $ por perfil y ejecución); la cuenta gratuita admite 1 llamada cada 5 s | Solo perfiles elegidos a mano: no descubre temas. Trae los últimos 20 tweets. ScrapeCreators no sirve: su endpoint de perfil devuelve los 100 tweets más populares de la historia, ninguno reciente (probado el 18/10) |
 | YouTube Shorts (búsqueda) | Data API v3 oficial: `search.list` con `videoDuration=short` (desde el 26/11) | Lo mismo que YouTube; solo vídeos de hasta 3 min | 0 $; 100 unidades por búsqueda | Como máximo 20 búsquedas activas (`MAX_YOUTUBE_SEARCH_SOURCES`). `regionCode` solo con un país ISO. El outlier se mide contra el p90 de la misma búsqueda |
 | LinkedIn | **Fuera del MVP.** Roadmap: vías oficiales (abajo) | Nada | — | ScrapeCreators lo cubre, pero su búsqueda depende de lo que indexa Google |
@@ -68,7 +68,7 @@ oficial de LinkedIn, sí se puede.**
 
 > **Decidido el 17/10:** LinkedIn y X no entran en el MVP, y la curación manual se descartó. Sus
 > referentes entran por sus canales abiertos (punto 4). El resto queda como roadmap. TikTok, Reddit e
-> Instagram (por perfiles) entraron después vía ScrapeCreators (tabla de arriba).
+> Instagram (por perfiles) entraron después vía treg (tabla de arriba).
 
 1. **"Un clic = señal" con la API de portabilidad (DMA). Requiere una prueba previa de 30 minutos.**
    Es self-serve para miembros del EEE y Suiza; David y Melkin están en España.
@@ -126,7 +126,7 @@ oficial de LinkedIn, sí se puede.**
 
 ## Instagram: Business Discovery (roadmap)
 
-Hoy Instagram entra vía ScrapeCreators (tabla de arriba). La vía oficial para sustituirlo es la
+Hoy Instagram entra vía treg (tabla de arriba). La vía oficial para sustituirlo es la
 [Business Discovery API](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery)
 oficial de Instagram devuelve, por nombre de usuario, los datos públicos de otras cuentas business o
 creator: seguidores, publicaciones y, según conectores de terceros, likes y comentarios. Requiere

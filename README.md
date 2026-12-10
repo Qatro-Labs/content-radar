@@ -62,8 +62,8 @@ Cada paso del producto responde una pregunta:
 | YouTube | Data API v3 oficial |
 | Hacker News | API de Algolia |
 | Medios y blogs (tech, negocio, LATAM) | RSS |
-| TikTok · Reddit | ScrapeCreators, un proveedor de datos públicos: búsquedas por palabra clave y subreddits |
-| Instagram | ScrapeCreators, solo los reels de perfiles elegidos a mano |
+| TikTok · Reddit | datos públicos de ScrapeCreators, vía treg: búsquedas por palabra clave y subreddits |
+| Instagram | datos de ScrapeCreators vía treg, solo los reels de perfiles elegidos a mano |
 | X | twitterapi.io, un proveedor de datos públicos: solo los últimos tweets de perfiles elegidos a mano |
 | LinkedIn | **Fuera del MVP.** Sin login no se puede buscar su contenido. Sus referentes entran por sus canales abiertos (YouTube, newsletters, RSS) |
 
@@ -130,7 +130,7 @@ uv run python -m app.jobs.analyze        # Jev → embeddings → clustering →
 uv run uvicorn app.main:app --reload     # http://localhost:8000/health · /docs · /mcp
 ```
 
-- Sin `YOUTUBE_API_KEY`, `seed_sources` y `collect` se saltan YouTube. Sin `SCRAPECREATORS_API_KEY`, se saltan TikTok, Reddit e Instagram.
+- Sin `YOUTUBE_API_KEY`, `seed_sources` y `collect` se saltan YouTube. Sin `TREG_TOKEN`, se saltan TikTok, Reddit e Instagram.
 - Sin `TYPESAFE_API_KEY`, `LLM_API_KEY` o `LLM_MODEL`, `analyze` corre igual, pero sin filtro de Jev y con el audience fit y el Opportunity Score en `null`.
 - La primera ejecución de `analyze` descarga el modelo de embeddings de Hugging Face.
 - Solo API y MCP, sin torch: `uv sync --no-group ml` (es lo que instala la imagen de Docker).
@@ -154,7 +154,7 @@ Solo en el backend (`backend/.env`; plantilla en [`.env.example`](.env.example))
 |---|---|---|
 | `DATABASE_URL` | Postgres con el driver asyncpg | Sí (por defecto, el Docker local) |
 | `YOUTUBE_API_KEY` | Colector de YouTube | Para YouTube |
-| `SCRAPECREATORS_API_KEY` | TikTok, Reddit e Instagram (se paga por llamada) | Para esas fuentes |
+| `TREG_TOKEN` | TikTok, Reddit e Instagram (se paga por llamada) | Para esas fuentes |
 | `TYPESAFE_API_KEY` · `JEV_MODEL` | Jev: clasificación por pieza (versión fijada, `jev-1.13.0`) | Para `analyze` completo |
 | `JEV_VERIFY_CLAIMS` | Jev verifica cada afirmación de «por qué importa»; vacía = `true`, `false` solo para depurar | No |
 | `LLM_API_KEY` · `LLM_MODEL` | Clave de Anthropic y modelo (`claude-haiku-5-5`, con precio en `pricing.yaml`) | Para `analyze` completo, briefs y agente |
@@ -183,7 +183,7 @@ pnpm dev                 # http://localhost:5173 · proxy de /api a http://local
 
 ## Recolección periódica y despliegue
 
-- **Recolección:** `.github/workflows/collect.yml` corre cada 2 h contra Supabase, con los secrets `DATABASE_URL` (session pooler, puerto 5432), `YOUTUBE_API_KEY` y `SCRAPECREATORS_API_KEY`. ScrapeCreators solo se consulta a las 00 y a las 12 UTC. En local, `scripts/schedule-local.sh install` programa la recolección con launchd (macOS) contra el Docker local.
+- **Recolección:** `.github/workflows/collect.yml` corre cada 2 h contra Supabase, con los secrets `DATABASE_URL` (session pooler, puerto 5432), `YOUTUBE_API_KEY` y `TREG_TOKEN`. treg solo se consulta a las 00 y a las 12 UTC. En local, `scripts/schedule-local.sh install` programa la recolección con launchd (macOS) contra el Docker local.
 - **Análisis:** `.github/workflows/analyze.yml` corre después de cada recolección correcta. Necesita además `TYPESAFE_API_KEY` y `LLM_API_KEY`; si falta alguna, no se ejecuta, para no publicar oportunidades sin filtro ni score. Las respuestas de Jev y del LLM se cachean en la DB.
 - **API y MCP (Railway):** una sola imagen sin torch (`backend/Dockerfile`, configurada en `railway.json`). Migra al arrancar, crea el workspace 30X y su perfil de marca si no existen (`python -m app.jobs.seed_workspace`, idempotente) y usa `/health` como healthcheck. Variables: `DATABASE_URL`, `APP_ENV=production`, `CORS_ALLOWED_ORIGINS`, `MCP_PUBLIC_URL`, `LLM_API_KEY` y `LLM_MODEL` (briefs y agente) y, si se fija, `DEMO_RUN_ID`. Jev solo corre en `analyze`. Railway inyecta `PORT`.
 - **Miembros del workspace (paso de cada release nueva):** el seed no añade a nadie. Sin miembros, nadie puede editar el perfil de marca y los briefs se generan pero **no se guardan**, sin ningún error visible. Tras el primer deploy, añade al menos un dueño con el `sub` de su usuario de Supabase (Authentication → Users): `uv run python -m app.jobs.workspace_members add --user-id <sub> --role owner` (con `DATABASE_URL` de producción; `remove --user-id <sub>` lo quita).
@@ -194,7 +194,7 @@ pnpm dev                 # http://localhost:5173 · proxy de /api a http://local
 
 ```
 backend/app/
-  collectors/    YouTube, HN, RSS, ScrapeCreators → ContentSignal
+  collectors/    YouTube, HN, RSS, treg (ScrapeCreators) → ContentSignal
   intelligence/  embeddings, clustering, velocidad, outliers, lifecycle, ranking, Jev
   editorial/     audience fit, explicaciones y briefs con el LLM (prompts versionados)
   services/      lógica de negocio compartida por la API y el MCP

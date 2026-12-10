@@ -12,7 +12,7 @@
 **Pregunta que el prototipo debe responder:**
 > "¿Cuáles son los 10 temas de IA que más están creciendo esta semana, por qué funcionan y cómo los adapta 30X para ejecutivos y equipos de Latinoamérica?"
 
-El reto pone como ejemplo "en LinkedIn". TikTok y Reddit entran vía ScrapeCreators (§2, regla 2; §5), e Instagram por perfiles concretos, como los canales de YouTube. LinkedIn y X **no entran en el MVP**: sin login no se puede buscar su contenido, y lo que se obtiene por Google llega poco y tarde para detectar tendencias (decidido el 17/10). Sus referentes entran por sus canales abiertos (YouTube, newsletters, RSS), y el pitch lo explica de frente (`docs/brief.md` §2).
+El reto pone como ejemplo "en LinkedIn". TikTok y Reddit entran vía treg, que sirve datos de ScrapeCreators (§2, regla 2; §5), e Instagram por perfiles concretos, como los canales de YouTube. LinkedIn y X **no entran en el MVP**: sin login no se puede buscar su contenido, y lo que se obtiene por Google llega poco y tarde para detectar tendencias (decidido el 17/10). Sus referentes entran por sus canales abiertos (YouTube, newsletters, RSS), y el pitch lo explica de frente (`docs/brief.md` §2).
 
 **Propuesta de valor:** 30X Signal convierte señales públicas de Internet en oportunidades editoriales **verificables y accionables**, accesibles desde un dashboard visual (Vue) o desde asistentes de IA (Claude, ChatGPT, Grok) vía **MCP**.
 
@@ -36,7 +36,7 @@ Las tres preguntas del reto y cómo las respondemos:
 ## 2. Reglas no negociables
 
 1. **Solo contenido público. Nada de datos personales.** Guardamos metadatos, enlaces y métricas públicas, no copias completas ni datos de usuarios.
-2. **Redes sociales solo con contenido público y sin login propio.** Nada detrás de un login nuestro ni de cuentas falsas. Desde el 17/10 (los organizadores del reto se mostraron flexibles), TikTok, Reddit e Instagram (solo perfiles concretos, sin búsqueda) entran vía **ScrapeCreators**, un proveedor de datos públicos (§5); el pitch dice de dónde vienen esos datos. LinkedIn y X siguen fuera hasta que el equipo decida lo contrario: su búsqueda depende de lo que indexa Google (poco y tarde), y el radar necesita datos a tiempo.
+2. **Redes sociales solo con contenido público y sin login propio.** Nada detrás de un login nuestro ni de cuentas falsas. Desde el 17/10 (los organizadores del reto se mostraron flexibles), TikTok, Reddit e Instagram (solo perfiles concretos, sin búsqueda) entran vía **treg** (datos públicos de ScrapeCreators; §5); el pitch dice de dónde vienen esos datos. LinkedIn y X siguen fuera hasta que el equipo decida lo contrario: su búsqueda depende de lo que indexa Google (poco y tarde), y el radar necesita datos a tiempo.
 3. **Nunca inventar datos.** No mostrar métricas, crecimiento o conclusiones no observadas como hechos. Si hay 7 oportunidades reales, se muestran 7, no 10. Un dato ausente se muestra como "no disponible", nunca como 0.
 4. **El LLM evalúa y explica, no calcula.** Los scores se calculan en Python, de forma determinista y reproducible. El LLM emite niveles de rúbrica justificados y redacta; Jev emite juicios atómicos tipados sobre cada pieza (sí/no, opción). Python combina ambos con pesos en código (§7).
 5. **Distinguir siempre el tipo de evidencia:** `observed` (≥2 mediciones) · `estimated` (1 medición vs. referencia) · `preliminary` (aparece, sin aceleración demostrada).
@@ -108,7 +108,7 @@ uv run uvicorn app.main:app --reload           # API en :8000, docs en /docs
 | RSS / medios tech y LATAM | `feedparser` + `httpx` | Artículos y lanzamientos | P0 |
 | Brave Search | API oficial (5 $/1.000 consultas, 5 $ de crédito gratis al mes). Sus términos solo permiten guardar resultados de forma **transitoria**: se persisten agregados, no resultados | Descubrimiento web (nunca LinkedIn) | P1 |
 | Google Trends | RSS público | Demanda de búsqueda | P2 |
-| TikTok · Reddit · Instagram | **ScrapeCreators** (pago por crédito: 1 crédito por fuente y ejecución, ~1,9 $/1.000; el cron solo lo consulta dos veces al día). TikTok: búsqueda por palabra clave de la semana, por región. Reddit: top de la semana por subreddit. Instagram: últimos reels de perfiles elegidos a mano (no descubre temas, sirve para outliers) | Vídeos cortos (views, likes, comentarios, shares) y conversación (score, comentarios) | P1 (17/10) |
+| TikTok · Reddit · Instagram | **treg** (datos de ScrapeCreators; se paga por llamada, el coste sale de la cabecera `X-Treg-Cost-Micro`, ~1,9 $/1.000 llamadas; 1 llamada por fuente y ejecución; el cron solo lo consulta dos veces al día). TikTok: búsqueda por palabra clave de la semana, por región. Reddit: top de la semana por subreddit. Instagram: últimos reels de perfiles elegidos a mano (no descubre temas, sirve para outliers) | Vídeos cortos (views, likes, comentarios, shares) y conversación (score, comentarios) | P1 (17/10) |
 | X | **twitterapi.io** (desde el 18/10): últimos tweets de perfiles elegidos a mano, como Instagram (no descubre temas, sirve para outliers). 0,15 $ por 1.000 tweets | Tweets propios (views, likes, respuestas, retweets) | P1 (18/10) |
 | YouTube Shorts (búsqueda) | **Sin scraping** (desde el 26/11): búsquedas de Shorts por palabra clave con la API oficial de YouTube (máx. 20 activas por cupo; solo en las recolecciones de las 00 y las 12 UTC). Toda búsqueda cuenta como un único medio por plataforma | Vídeo corto con métricas (views, likes, comentarios) | P1 (26/11) |
 | LinkedIn | **Fuera del MVP.** ScrapeCreators lo cubre, pero su búsqueda depende de lo que indexa Google (incompleta y con poco de lo reciente). Roadmap: API de portabilidad DMA | — | Roadmap |
@@ -289,7 +289,7 @@ GET  /health
 **Fuera de la hackathon:** Kubernetes, Kafka, Redis, Celery, LangChain/LangGraph, LiteLLM, Scrapy, Elasticsearch, GraphQL, microservicios, Streamlit, Next.js / SSR.
 
 **Variables de entorno** (solo en el backend; ver `.env.example`):
-`DATABASE_URL`, `YOUTUBE_API_KEY`, `BRAVE_API_KEY`, `SCRAPECREATORS_API_KEY`, `TWITTERAPI_API_KEY`, `TYPESAFE_API_KEY`, `JEV_MODEL`, `JEV_VERIFY_CLAIMS`, `LLM_API_KEY`, `LLM_MODEL`, `CORS_ALLOWED_ORIGINS`, `MCP_PUBLIC_URL`, `APP_ENV`, `DEMO_RUN_ID`.
+`DATABASE_URL`, `YOUTUBE_API_KEY`, `BRAVE_API_KEY`, `TREG_TOKEN`, `TWITTERAPI_API_KEY`, `TYPESAFE_API_KEY`, `JEV_MODEL`, `JEV_VERIFY_CLAIMS`, `LLM_API_KEY`, `LLM_MODEL`, `CORS_ALLOWED_ORIGINS`, `MCP_PUBLIC_URL`, `APP_ENV`, `DEMO_RUN_ID`.
 
 ---
 

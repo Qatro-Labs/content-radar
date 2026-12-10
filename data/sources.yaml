@@ -122,8 +122,8 @@ rss:
   - { name: "Gestión (PE)", url: "https://gestion.pe/arc/outboundfeeds/rss/?outputType=xml", segment: latam_es, language: es, region: pe, ai_filter: true }
   - { name: "LatamList", url: "https://latamlist.com/feed/", segment: latam_es, language: en, region: latam, ai_filter: true }
 
-# --- TikTok y Reddit vía ScrapeCreators (1 crédito por fuente y ejecución; requiere
-# SCRAPECREATORS_API_KEY). Probados el 17/10. ---
+# --- TikTok y Reddit vía treg, datos de ScrapeCreators (1 llamada por fuente y ejecución;
+# requiere TREG_TOKEN). Probados el 17/10. ---
 tiktok:
   # query = búsqueda de la última semana. search_region = país de la búsqueda; item_regions deja
   # solo vídeos de esos países (la búsqueda desde MX también trae vídeos de España).
