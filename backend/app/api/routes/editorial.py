@@ -20,14 +20,17 @@ from app.api.workspace_access import (
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.editorial.briefs import Briefer, build_briefer
+from app.editorial.pieces import PieceWriter, build_piece_writer
 from app.schemas.editorial import (
     BriefCreate,
+    BriefPiece,
     BriefRequest,
     EditorialBrief,
+    PieceRequest,
     SavedBrief,
     SavedBriefSummary,
 )
-from app.services import editorial, user_briefs, week
+from app.services import editorial, pieces, user_briefs, week
 
 router = APIRouter(prefix="/editorial", tags=["editorial"])
 
@@ -37,6 +40,12 @@ ERROR_STATUS: dict[type[editorial.BriefError], int] = {
     editorial.NoSafeEvidence: status.HTTP_409_CONFLICT,
     editorial.BriefFailed: status.HTTP_502_BAD_GATEWAY,
     editorial.BriefUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
+}
+
+PIECE_ERROR_STATUS: dict[type[pieces.PieceError], int] = {
+    pieces.PieceBriefNotFound: status.HTTP_404_NOT_FOUND,
+    pieces.PieceFailed: status.HTTP_502_BAD_GATEWAY,
+    pieces.PieceUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 ERROR_DESCRIPTION = "`detail` explica el motivo, en un texto que se puede mostrar"
@@ -59,6 +68,11 @@ def get_briefer() -> Briefer | None:
     return build_briefer(get_settings())
 
 
+@lru_cache
+def get_piece_writer() -> PieceWriter | None:
+    return build_piece_writer(get_settings())
+
+
 def get_brief_limiter() -> RateLimiter:
     return _limiter
 
@@ -79,6 +93,16 @@ async def brief_admission(request: Request, limiter: RateLimiter) -> AsyncIterat
 async def admit_brief(
     # Sin uso aquí: obliga a FastAPI a validar el cuerpo antes, así un 422 no gasta cupo.
     body: BriefCreate,
+    request: Request,
+    limiter: Annotated[RateLimiter, Depends(get_brief_limiter)],
+) -> AsyncIterator[None]:
+    async with brief_admission(request, limiter):
+        yield
+
+
+async def admit_piece(
+    # Como en `admit_brief`: un 422 no gasta cupo.
+    body: PieceRequest,
     request: Request,
     limiter: Annotated[RateLimiter, Depends(get_brief_limiter)],
 ) -> AsyncIterator[None]:
@@ -202,3 +226,41 @@ async def delete_saved_brief(
     if not await user_briefs.delete_brief(session, access.workspace.id, brief_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, BRIEF_NOT_FOUND)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/briefs/{brief_id}/piece",
+    response_model=BriefPiece,
+    responses={
+        code: {"description": ERROR_DESCRIPTION}
+        for code in [
+            status.HTTP_401_UNAUTHORIZED,
+            status.HTTP_403_FORBIDDEN,
+            *PIECE_ERROR_STATUS.values(),
+            status.HTTP_429_TOO_MANY_REQUESTS,
+        ]
+    },
+    # En este orden: quien no es del equipo no gasta el cupo de la IP.
+    dependencies=[Depends(require_editor), Depends(admit_piece)],
+)
+async def create_piece(
+    brief_id: int,
+    body: PieceRequest,
+    access: Annotated[WorkspaceAccess, Depends(require_editor)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    writer: Annotated[PieceWriter | None, Depends(get_piece_writer)],
+):
+    """La pieza lista para revisar y publicar (post, carrusel, guion o artículo, según el formato
+    del brief), escrita a partir de un brief guardado del workspace. Solo el equipo. Cacheada: el
+    mismo brief con el mismo `attempt` devuelve la misma pieza sin volver a llamar al LLM; otro
+    `attempt` da otra redacción."""
+    try:
+        return await pieces.write_piece(
+            session,
+            workspace_id=access.workspace.id,
+            brief_id=brief_id,
+            attempt=body.attempt,
+            writer=writer,
+        )
+    except pieces.PieceError as e:
+        raise HTTPException(PIECE_ERROR_STATUS[type(e)], str(e)) from e

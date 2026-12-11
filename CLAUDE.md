@@ -184,6 +184,7 @@ GET  /opportunities/{id}/timeline
 GET  /costs                      ?period=7d|30d  (coste medido + proyección mensual, §4)
 GET  /topics · GET /signals · GET /sources/status
 POST /editorial/brief            {opportunity_id, platform, goal, format}
+POST /editorial/briefs/{id}/piece   {attempt}  (solo el equipo: la pieza lista para revisar y publicar, escrita a partir de un brief guardado)
 POST /editorial/feedback
 POST /agent                      {question, history?, focus_ids?, view?} → SSE (step · action · answer · error · done; Rad, el agente del Radar)
 GET  /workspace · GET /profile · PUT /profile   {profile, expected_version}  (solo miembros; 409 si cambió la versión)
@@ -191,6 +192,8 @@ GET  /health
 ```
 
 **Brief (`EditorialBrief`):** se escribe con el perfil de marca vigente del workspace, que llega al LLM como dato delimitado. `tone`, `call_to_action` y `avoid` los copia Python del perfil (vacíos sin perfil) y `profile_version` dice con qué versión se escribió: con otra versión, la misma petición da un brief nuevo.
+
+**Pieza (`BriefPiece`):** el texto listo para revisar y publicar (post, carrusel, guion de vídeo o artículo, según el formato del brief), escrito a partir de un brief guardado con `LLM_DRAFT_MODEL`. Python quita las frases con cifras que no están en el brief, el perfil o la evidencia, y lo avisa en `notes`; si no queda ningún bloque, la pieza no se da. Solo se cachea lo que pasa la comprobación; cada `attempt` es otra redacción. No es un editor ni publica nada (§12): la persona la copia, la revisa y la publica.
 
 **Herramientas MCP (solo lectura):** `get_trending_opportunities`, `analyze_opportunity`, `search_content_signals`, `compare_audience_fit`, `get_operating_cost`. P1 (subido desde P2 el 17/10): `generate_editorial_brief`, que comparte service con `POST /editorial/brief`. El MCP es la interfaz para que un usuario escriba una pregunta y decida qué publicar. Las respuestas son estructuradas y siempre incluyen evidencia (URLs). Nunca exponer SQL arbitrario ni el sistema de archivos.
 
@@ -289,7 +292,7 @@ GET  /health
 **Fuera de la hackathon:** Kubernetes, Kafka, Redis, Celery, LangChain/LangGraph, LiteLLM, Scrapy, Elasticsearch, GraphQL, microservicios, Streamlit, Next.js / SSR.
 
 **Variables de entorno** (solo en el backend; ver `.env.example`):
-`DATABASE_URL`, `YOUTUBE_API_KEY`, `BRAVE_API_KEY`, `SCRAPECREATORS_API_KEY`, `TWITTERAPI_API_KEY`, `TYPESAFE_API_KEY`, `JEV_MODEL`, `JEV_VERIFY_CLAIMS`, `LLM_API_KEY`, `LLM_MODEL`, `CORS_ALLOWED_ORIGINS`, `MCP_PUBLIC_URL`, `APP_ENV`, `DEMO_RUN_ID`.
+`DATABASE_URL`, `YOUTUBE_API_KEY`, `BRAVE_API_KEY`, `SCRAPECREATORS_API_KEY`, `TWITTERAPI_API_KEY`, `TYPESAFE_API_KEY`, `JEV_MODEL`, `JEV_VERIFY_CLAIMS`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_DRAFT_MODEL`, `CORS_ALLOWED_ORIGINS`, `MCP_PUBLIC_URL`, `APP_ENV`, `DEMO_RUN_ID`.
 
 ---
 

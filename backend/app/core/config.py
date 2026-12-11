@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     llm_api_key: str = ""
     llm_model: str = ""
+    # Modelo con el que se redacta la pieza a partir de un brief; vacío = el de LLM_MODEL.
+    llm_draft_model: str = ""
 
     # Separados por coma en el .env
     cors_allowed_origins: str = "http://localhost:5173"

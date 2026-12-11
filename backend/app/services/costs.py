@@ -32,7 +32,12 @@ USD_DECIMALS = 6
 def _priced_for(provider: Provider, price: VariablePrice) -> bool:
     # El precio de llm_text es el de un modelo concreto: con otro LLM_MODEL, el coste "medido"
     # saldría con precios de otro modelo.
-    return provider is not Provider.LLM_TEXT or price.model == get_settings().llm_model
+    settings = get_settings()
+    if provider is Provider.LLM_TEXT:
+        return price.model == settings.llm_model
+    if provider is Provider.LLM_DRAFT:
+        return price.model == (settings.llm_draft_model or settings.llm_model)
+    return True
 
 
 def _new_event(

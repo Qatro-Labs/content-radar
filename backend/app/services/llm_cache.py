@@ -34,6 +34,7 @@ async def save_results(
     operation: str,
     prompt_version: int,
     opportunity_ids: Mapping[str, str],
+    requested_model: str | None = None,
 ) -> None:
     if not evaluated:
         return
@@ -42,7 +43,8 @@ async def save_results(
             "cache_key": key,
             "operation": operation,
             "prompt_version": prompt_version,
-            "requested_model": get_settings().llm_model,
+            # Las piezas se piden a otro modelo (LLM_DRAFT_MODEL) que el resto de operaciones.
+            "requested_model": requested_model or get_settings().llm_model,
             "response_model": result.model,
             "opportunity_id": opportunity_ids[key],
             "output": result.output.model_dump(mode="json"),

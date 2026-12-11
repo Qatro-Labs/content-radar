@@ -241,6 +241,29 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/editorial/briefs/{brief_id}/piece': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Create Piece
+     * @description La pieza lista para revisar y publicar (post, carrusel, guion o artículo, según el formato
+     *     del brief), escrita a partir de un brief guardado del workspace. Solo el equipo. Cacheada: el
+     *     mismo brief con el mismo `attempt` devuelve la misma pieza sin volver a llamar al LLM; otro
+     *     `attempt` da otra redacción.
+     */
+    post: operations['create_piece_api_v1_editorial_briefs__brief_id__piece_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/me': {
     parameters: {
       query?: never
@@ -570,6 +593,50 @@ export interface components {
      * @enum {string}
      */
     BriefGoal: 'educate' | 'spark_conversation' | 'generate_leads'
+    /**
+     * BriefPiece
+     * @description La pieza lista para revisar y publicar, escrita a partir de un brief guardado.
+     */
+    BriefPiece: {
+      /** Brief Id */
+      brief_id: number
+      /** Attempt */
+      attempt: number
+      platform: components['schemas']['BriefPlatform']
+      format: components['schemas']['BriefFormat']
+      /**
+       * Title
+       * @description Asunto, título del artículo o del vídeo; None en un post o un carrusel
+       */
+      title: string | null
+      /**
+       * Blocks
+       * @description La pieza, en orden
+       */
+      blocks: components['schemas']['PieceBlock'][]
+      /**
+       * Caption
+       * @description Texto que acompaña a un carrusel o un vídeo al publicarlo; None si no aplica
+       */
+      caption: string | null
+      /**
+       * Hashtags
+       * @description Sin «#»; vacío en newsletter y artículo
+       */
+      hashtags: string[]
+      /**
+       * Sources
+       * @description Piezas del brief en las que se apoya
+       */
+      sources: string[]
+      /**
+       * Notes
+       * @description Lo que Python quitó o hay que revisar antes de publicar
+       */
+      notes: string[]
+      /** Model */
+      model: string
+    }
     /**
      * BriefPlatform
      * @enum {string}
@@ -1198,6 +1265,36 @@ export interface components {
      * @enum {string}
      */
     Period: '24h' | '7d' | '30d'
+    /** PieceBlock */
+    PieceBlock: {
+      /**
+       * Label
+       * @description Diapositiva, escena, sección o párrafo, con su tiempo si aplica
+       */
+      label: string
+      /**
+       * Text
+       * @description Lo que se lee o se dice
+       */
+      text: string
+      /**
+       * On Screen
+       * @description Texto en pantalla o en la imagen; None si el formato no lo usa
+       */
+      on_screen?: string | null
+    }
+    /**
+     * PieceRequest
+     * @description Cuerpo de `POST /editorial/briefs/{id}/piece`. Solo opciones cerradas, como el brief.
+     */
+    PieceRequest: {
+      /**
+       * Attempt
+       * @description 0 = la primera versión de la pieza; cada número da otra redacción cacheada
+       * @default 0
+       */
+      attempt: number
+    }
     /**
      * Platform
      * @enum {string}
@@ -1245,6 +1342,7 @@ export interface components {
       | 'twitterapi'
       | 'typesafe_jev'
       | 'llm_text'
+      | 'llm_draft'
     /** ProviderCost */
     ProviderCost: {
       provider: components['schemas']['Provider']
@@ -2128,6 +2226,83 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError']
         }
+      }
+    }
+  }
+  create_piece_api_v1_editorial_briefs__brief_id__piece_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        brief_id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PieceRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BriefPiece']
+        }
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `detail` explica el motivo, en un texto que se puede mostrar */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }
