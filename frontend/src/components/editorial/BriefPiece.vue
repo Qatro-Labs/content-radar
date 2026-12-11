@@ -18,6 +18,7 @@ import {
   PIECE_NAME,
   PIECE_TITLE_LABEL,
   piecePlainText,
+  sourcesPhrase,
   writeButtonLabel,
 } from '@/lib/pieceView'
 import type { components } from '@/types/api'
@@ -157,8 +158,9 @@ function copyPiece() {
 
       <!-- DESIGN.md §9: el texto del LLM se rotula como tal, con su modelo. -->
       <p class="text-[13.5px] text-muted-foreground">
-        Borrador escrito por IA ({{ piece.data.value.model }}) a partir del brief y sus
-        {{ piece.data.value.sources.length }} fuentes · versión {{ piece.data.value.attempt + 1 }}
+        Borrador escrito por IA ({{ piece.data.value.model }}) a partir del brief y
+        {{ sourcesPhrase(piece.data.value.sources.length) }} · versión
+        {{ piece.data.value.attempt + 1 }}
       </p>
     </template>
 

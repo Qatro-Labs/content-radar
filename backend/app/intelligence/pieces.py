@@ -19,6 +19,10 @@ NUMBERS_DROPPED_NOTE = (
     "Se quitaron {count} frases con cifras que no están en el brief ni en sus fuentes: revisa que "
     "la pieza se siga entendiendo."
 )
+NUMBER_DROPPED_NOTE = (
+    "Se quitó una frase con una cifra que no está en el brief ni en sus fuentes: revisa que la "
+    "pieza se siga entendiendo."
+)
 TITLE_DROPPED_NOTE = (
     "Se quitó el título: traía una cifra que no está en el brief ni en sus fuentes."
 )
@@ -57,6 +61,10 @@ def _supported(text: str, numbers: Set[str]) -> tuple[str, int]:
     return " ".join(kept), len(sentences) - len(kept)
 
 
+def dropped_note(count: int) -> str:
+    return NUMBER_DROPPED_NOTE if count == 1 else NUMBERS_DROPPED_NOTE.format(count=count)
+
+
 def _clean_hashtags(tags: list[str]) -> list[str]:
     cleaned = ("".join(t.lstrip("#").split()) for t in tags)
     return list(dict.fromkeys(t for t in cleaned if t))[:MAX_HASHTAGS]
@@ -82,7 +90,7 @@ def check_piece(
     caption, removed = _supported(draft.caption or "", numbers)
     dropped += removed
     title = draft.title.strip() if draft.title else None
-    notes = [NUMBERS_DROPPED_NOTE.format(count=dropped)] if dropped else []
+    notes = [dropped_note(dropped)] if dropped else []
     if title and not numbers_supported(title, numbers):
         title = None
         notes.append(TITLE_DROPPED_NOTE)

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { components } from '@/types/api'
 
-import { hashtagLine, piecePlainText, writeButtonLabel } from '../pieceView'
+import { hashtagLine, piecePlainText, sourcesPhrase, writeButtonLabel } from '../pieceView'
 
 type BriefPiece = components['schemas']['BriefPiece']
 
@@ -31,6 +31,11 @@ describe('pieceView', () => {
   it('nombra el botón por lo que escribe', () => {
     expect(writeButtonLabel('short_video')).toBe('Escribir el guion')
     expect(writeButtonLabel('article')).toBe('Escribir el artículo')
+  })
+
+  it('dice las fuentes en singular y en plural', () => {
+    expect(sourcesPhrase(1)).toBe('su única fuente')
+    expect(sourcesPhrase(5)).toBe('sus 5 fuentes')
   })
 
   it('pone # delante de cada hashtag', () => {

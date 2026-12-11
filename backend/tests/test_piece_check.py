@@ -1,11 +1,11 @@
 from dataclasses import replace
 
 from app.intelligence.pieces import (
-    NUMBERS_DROPPED_NOTE,
     TITLE_DROPPED_NOTE,
     PieceBlockParts,
     PieceParts,
     check_piece,
+    dropped_note,
 )
 
 URL = "https://example.com/a"
@@ -43,7 +43,7 @@ def test_sentence_with_unobserved_number_is_dropped_and_noted():
     assert checked is not None
     assert checked.blocks[0].text == "Pocas muestran casos."
     assert checked.blocks[0].on_screen is None
-    assert checked.notes == [NUMBERS_DROPPED_NOTE.format(count=2)]
+    assert checked.notes == [dropped_note(2)]
 
 
 def test_block_left_empty_is_removed_and_no_blocks_means_no_piece():

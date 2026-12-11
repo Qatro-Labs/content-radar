@@ -50,3 +50,7 @@ export function piecePlainText(piece: BriefPiece): string {
   if (piece.sources.length > 0) parts.push(`Fuentes:\n${piece.sources.join('\n')}`)
   return parts.join('\n\n')
 }
+
+export function sourcesPhrase(count: number): string {
+  return count === 1 ? 'su única fuente' : `sus ${count} fuentes`
+}

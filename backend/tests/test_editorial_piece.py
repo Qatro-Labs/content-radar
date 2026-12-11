@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.api.routes.editorial import get_piece_writer
 from app.editorial.evaluator import EvaluationError, LlmResult
 from app.editorial.pieces import PieceBlockOutput, PieceInput, PieceOutput
-from app.intelligence.pieces import NUMBERS_DROPPED_NOTE
+from app.intelligence.pieces import dropped_note
 from app.main import app
 from app.models import LlmEvaluation, UsageEvent
 from app.schemas.cost import Provider
@@ -95,7 +95,7 @@ async def test_sentence_with_an_invented_number_is_removed(session, client, work
     piece = (await client.post(piece_url(brief_id), json={}, headers=MEMBER)).json()
 
     assert piece["blocks"][0]["text"] == SUPPORTED
-    assert piece["notes"] == [NUMBERS_DROPPED_NOTE.format(count=1)]
+    assert piece["notes"] == [dropped_note(1)]
 
 
 async def test_rejected_piece_is_502_and_not_cached(session, client, workspace, writer):  # noqa: F811
