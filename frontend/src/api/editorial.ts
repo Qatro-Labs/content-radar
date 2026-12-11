@@ -10,6 +10,7 @@ type BriefRequest = Schemas['BriefCreate']
 type EditorialBrief = Schemas['EditorialBrief']
 type SavedBrief = Schemas['SavedBrief']
 type SavedBriefSummary = Schemas['SavedBriefSummary']
+type BriefPiece = Schemas['BriefPiece']
 
 // 404 tema fuera del análisis servido · 409 sin evidencia segura · 429 cupo · 502 falló el LLM ·
 // 503 sin LLM. La API explica cada uno en `detail`, ya en español y para mostrar tal cual.
@@ -118,4 +119,33 @@ export function useDeleteSavedBrief() {
     retry: false,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SAVED_BRIEFS_KEY }),
   })
+}
+
+const PIECE_FALLBACK_MESSAGE = 'No se pudo escribir la pieza.'
+
+export interface PieceRequest {
+  briefId: number
+  attempt: number
+}
+
+async function postPiece({ briefId, attempt }: PieceRequest): Promise<BriefPiece> {
+  if (USING_FIXTURES) throw new BriefError(NO_RESPONSE, FIXTURES_MESSAGE)
+  let result
+  try {
+    result = await api.POST('/api/v1/editorial/briefs/{brief_id}/piece', {
+      params: { path: { brief_id: briefId } },
+      body: { attempt },
+    })
+  } catch {
+    throw new BriefError(NO_RESPONSE, NETWORK_MESSAGE)
+  }
+  const { data, error, response } = result
+  if (data !== undefined) return data
+  throw new BriefError(response.status, detailOf(error) ?? PIECE_FALLBACK_MESSAGE)
+}
+
+// Como el brief: la API cachea por brief e intento, así que pedir el mismo intento no vuelve a
+// llamar al LLM. «Otra versión» sube el intento.
+export function useBriefPiece() {
+  return useMutation({ mutationFn: postPiece, retry: false })
 }

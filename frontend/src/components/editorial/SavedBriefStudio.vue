@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useSavedBrief } from '@/api/editorial'
+import { canEdit, useWorkspace } from '@/api/workspace'
 import { CARD_CLASS, SECONDARY_BUTTON_CLASS } from '@/components/dossier/dossierClasses'
 import SkeletonBone from '@/components/ui-states/SkeletonBone.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -12,6 +13,7 @@ import { formatUtcTimestamp } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { RouteName } from '@/router/routeNames'
 
+import BriefPiece from './BriefPiece.vue'
 import BriefResult from './BriefResult.vue'
 import BriefVersionSwitcher from './BriefVersionSwitcher.vue'
 
@@ -23,6 +25,9 @@ const { isReady } = useAuth()
 const savedQuery = useSavedBrief(() => briefId)
 
 const saved = computed(() => savedQuery.data.value ?? null)
+// Escribir la pieza gasta LLM: solo el equipo, como la API.
+const workspaceQuery = useWorkspace()
+const isMember = computed(() => canEdit(workspaceQuery.data.value))
 
 // Cambiar el enfoque vuelve al estudio del tema con las opciones de este brief, y lo que se genere
 // allí será una versión nueva de este.
@@ -71,5 +76,12 @@ function editBrief() {
       />
     </div>
     <BriefResult :brief="saved.brief" @edit="editBrief" />
+    <BriefPiece
+      v-if="isMember"
+      :key="saved.id"
+      :brief-id="saved.id"
+      :format="saved.brief.format"
+      class="mt-2"
+    />
   </div>
 </template>

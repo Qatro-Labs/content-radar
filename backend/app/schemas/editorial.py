@@ -132,3 +132,47 @@ class SavedBrief(BaseModel):
     request: BriefRequest
     brief: EditorialBrief
     versions: list[BriefVersion] = Field(description="Toda la cadena, por versión ascendente")
+
+
+MAX_PIECE_ATTEMPT = 20
+
+
+class PieceRequest(BaseModel):
+    """Cuerpo de `POST /editorial/briefs/{id}/piece`. Solo opciones cerradas, como el brief."""
+
+    attempt: int = Field(
+        default=0,
+        ge=0,
+        le=MAX_PIECE_ATTEMPT,
+        description="0 = la primera versión de la pieza; cada número da otra redacción cacheada",
+    )
+
+
+class PieceBlock(BaseModel):
+    label: str = Field(
+        description="Diapositiva, escena, sección o párrafo, con su tiempo si aplica"
+    )
+    text: str = Field(description="Lo que se lee o se dice")
+    on_screen: str | None = Field(
+        default=None, description="Texto en pantalla o en la imagen; None si el formato no lo usa"
+    )
+
+
+class BriefPiece(BaseModel):
+    """La pieza lista para revisar y publicar, escrita a partir de un brief guardado."""
+
+    brief_id: int
+    attempt: int
+    platform: BriefPlatform
+    format: BriefFormat
+    title: str | None = Field(
+        description="Asunto, título del artículo o del vídeo; None en un post o un carrusel"
+    )
+    blocks: list[PieceBlock] = Field(min_length=1, description="La pieza, en orden")
+    caption: str | None = Field(
+        description="Texto que acompaña a un carrusel o un vídeo al publicarlo; None si no aplica"
+    )
+    hashtags: list[str] = Field(description="Sin «#»; vacío en newsletter y artículo")
+    sources: list[HttpUrl] = Field(description="Piezas del brief en las que se apoya")
+    notes: list[str] = Field(description="Lo que Python quitó o hay que revisar antes de publicar")
+    model: str

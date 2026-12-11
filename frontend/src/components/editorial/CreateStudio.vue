@@ -24,6 +24,7 @@ import type { components } from '@/types/api'
 import BriefComposer from './BriefComposer.vue'
 import BriefErrorCard from './BriefErrorCard.vue'
 import BriefGenerating from './BriefGenerating.vue'
+import BriefPiece from './BriefPiece.vue'
 import BriefResult from './BriefResult.vue'
 import CreateHeader from './CreateHeader.vue'
 
@@ -171,6 +172,13 @@ watch(
         {{ savedNote }}
       </p>
       <BriefResult :brief="brief.data.value" @edit="editBrief" />
+      <!-- Solo un brief guardado (con sesión de miembro) tiene id para pedir su pieza. -->
+      <BriefPiece
+        v-if="brief.data.value.id != null"
+        :key="brief.data.value.id"
+        :brief-id="brief.data.value.id"
+        :format="brief.data.value.format"
+      />
     </template>
     <template v-else>
       <!-- DESIGN.md §4: el error va inline y la frase sigue debajo, para cambiar de opciones. -->

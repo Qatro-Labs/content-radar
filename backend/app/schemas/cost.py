@@ -19,6 +19,7 @@ class Provider(StrEnum):
     TWITTERAPI = "twitterapi"
     TYPESAFE_JEV = "typesafe_jev"
     LLM_TEXT = "llm_text"
+    LLM_DRAFT = "llm_draft"
 
 
 class CostPeriod(StrEnum):
