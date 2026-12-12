@@ -1,7 +1,7 @@
-"""TikTok, Reddit e Instagram vía ScrapeCreators (proveedor de datos públicos, pago por crédito).
+"""TikTok, Reddit e Instagram: datos públicos de ScrapeCreators, llamados a través de treg.
 
-Coste: 1 crédito por llamada (también si la página viene vacía). Cada fuente hace una sola
-llamada por ejecución, así que el gasto por ciclo = nº de fuentes activas de estas plataformas.
+Coste: lo que cobra treg por llamada, leído de la cabecera `X-Treg-Cost-Micro` (micro-USD).
+Cada fuente hace una sola llamada por ejecución.
 
 - TikTok: búsqueda por palabra clave de la última semana, opcionalmente por región.
 - Reddit: posts top de la semana de un subreddit.
@@ -22,7 +22,7 @@ from app.models import Source
 from app.schemas.cost import Provider
 from app.schemas.signal import ContentFormat, ContentSignal, Metrics, Platform
 
-API_BASE = "https://api.scrapecreators.com"
+API_BASE = "https://treg.to/call/scrapecreators"
 TIKTOK_VIDEO_URL = "https://www.tiktok.com/@{}/video/{}"
 REDDIT_POST_URL = "https://www.reddit.com/r/{}/comments/{}/"
 INSTAGRAM_REEL_URL = "https://www.instagram.com/reel/{}/"
@@ -33,8 +33,8 @@ MIN_REDDIT_SCORE = 10
 
 
 class ScrapeCreatorsClient:
-    def __init__(self, api_key: str, client: httpx.AsyncClient, usage: UsageMeter):
-        self._key = api_key
+    def __init__(self, token: str, client: httpx.AsyncClient, usage: UsageMeter):
+        self._token = token
         self._http = client
         self.usage = usage
 
@@ -46,12 +46,15 @@ class ScrapeCreatorsClient:
     )
     async def get(self, path: str, params: dict[str, str]) -> dict:
         r = await self._http.get(
-            f"{API_BASE}{path}", params=params, headers={"x-api-key": self._key}
+            f"{API_BASE}{path}", params=params, headers={"X-Treg-Token": self._token}
         )
-        # Sin reintentar errores HTTP: un 402 (sin créditos) o un 4xx no mejora reintentando.
-        # Solo se cobran las respuestas correctas (los errores no gastan crédito, según sus docs).
+        # Sin reintentar errores HTTP: un 402 (sin saldo) o un 4xx no mejora reintentando.
         r.raise_for_status()
-        self.usage.add(Provider.SCRAPECREATORS, path)
+        # Sin la cabecera no se sabe lo que costó: mejor fallar que inventar el coste (regla 3).
+        cost_micro = r.headers.get("X-Treg-Cost-Micro")
+        if cost_micro is None:
+            raise ValueError(f"treg no devolvió X-Treg-Cost-Micro en {path}")
+        self.usage.add(Provider.TREG, path, units=int(cost_micro))
         return r.json()
 
 

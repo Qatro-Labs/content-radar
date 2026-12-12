@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     youtube_api_key: str = ""
     brave_api_key: str = ""
-    scrapecreators_api_key: str = ""
+    treg_token: str = ""
     twitterapi_api_key: str = ""
 
     typesafe_api_key: str = ""
